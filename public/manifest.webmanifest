@@ -1,11 +1,11 @@
 {
-  "name": "Taboo Party",
-  "short_name": "Taboo Party",
-  "description": "A fast-paced, mobile-first Taboo-style party game for two teams.",
+  "name": "Outlawed",
+  "short_name": "Outlawed",
+  "description": "A Wild West party game: describe the wanted word without saying any of the outlawed ones.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#07060d",
-  "theme_color": "#0c0a17",
+  "background_color": "#1a0f08",
+  "theme_color": "#1a0f08",
   "orientation": "portrait",
   "icons": [
     {

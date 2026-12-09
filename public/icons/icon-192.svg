@@ -1,11 +1,14 @@
 <svg width="192" height="192" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#7c5cff"/>
-      <stop offset="100%" stop-color="#4634c1"/>
-    </linearGradient>
+    <radialGradient id="paper" cx="50%" cy="45%" r="70%"><stop offset="0%" stop-color="#f6e7c6"/><stop offset="70%" stop-color="#e6cc98"/><stop offset="100%" stop-color="#c99a5c"/></radialGradient>
+    <radialGradient id="brass" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#f6d98e"/><stop offset="60%" stop-color="#d9a441"/><stop offset="100%" stop-color="#8a5f1c"/></radialGradient>
   </defs>
-  <rect width="192" height="192" rx="40" fill="url(#bg)"/>
-  <circle cx="96" cy="96" r="52" fill="#ff4d5e"/>
-  <text x="96" y="115" font-family="Arial, sans-serif" font-size="64" font-weight="800" fill="white" text-anchor="middle">T</text>
+  <rect width="192" height="192" rx="40" fill="#3a2112"/>
+  <rect x="10" y="10" width="172" height="172" rx="32" fill="url(#paper)"/>
+  <rect x="18" y="18" width="156" height="156" rx="26" fill="none" stroke="#3a2112" stroke-width="2"/>
+  <polygon points="96.0,66.0 105.0,84.4 125.4,83.0 114.0,100.0 125.4,117.0 105.0,115.6 96.0,134.0 87.0,115.6 66.6,117.0 78.0,100.0 66.6,83.0 87.0,84.4" fill="url(#brass)" stroke="#5a3a12" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="96.0" cy="66.0" r="4.5" fill="#e8c886" stroke="#5a3a12" stroke-width="1.5"/><circle cx="125.4" cy="83.0" r="4.5" fill="#e8c886" stroke="#5a3a12" stroke-width="1.5"/><circle cx="125.4" cy="117.0" r="4.5" fill="#e8c886" stroke="#5a3a12" stroke-width="1.5"/><circle cx="96.0" cy="134.0" r="4.5" fill="#e8c886" stroke="#5a3a12" stroke-width="1.5"/><circle cx="66.6" cy="117.0" r="4.5" fill="#e8c886" stroke="#5a3a12" stroke-width="1.5"/><circle cx="66.6" cy="83.0" r="4.5" fill="#e8c886" stroke="#5a3a12" stroke-width="1.5"/>
+  <circle cx="96" cy="100" r="15" fill="#f1dfb8" stroke="#5a3a12" stroke-width="2"/>
+  <text x="96" y="108" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#3a2112" text-anchor="middle">O</text>
+  <path d="M40 150 Q96 140 152 150" fill="none" stroke="#8a2a1c" stroke-width="10" stroke-linecap="round"/>
 </svg>

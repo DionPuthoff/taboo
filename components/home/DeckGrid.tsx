@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { DECKS_BY_DIFFICULTY, GOLD_DECKS } from "../../lib/decks-meta";
+import { InkRule } from "../frontier/Ink";
 import { DeckCard } from "./DeckCard";
 
 interface DeckGridProps {
@@ -10,22 +11,22 @@ interface DeckGridProps {
   goldUnlocked?: boolean;
 }
 
-const DIFFICULTY_LABELS: Record<number, string> = {
-  1: "Difficulty 1 · Easy",
-  2: "Difficulty 2 · Simple",
-  3: "Difficulty 3 · Medium",
-  4: "Difficulty 4 · Hard",
-  5: "Difficulty 5 · Expert",
+export const DIFFICULTY_NAMES: Record<number, string> = {
+  1: "Greenhorn",
+  2: "Ranch Hand",
+  3: "Deputy",
+  4: "Sheriff",
+  5: "Outlaw Legend",
 };
 
 export function DeckGrid({ selectedDecks, onToggle, goldUnlocked = false }: DeckGridProps) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {[1, 2, 3, 4, 5].map((difficulty) => (
-        <div key={difficulty}>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-haze-400">
-            {DIFFICULTY_LABELS[difficulty]}
-          </p>
+        <div key={difficulty} className="space-y-2.5">
+          <InkRule className="text-[12px] tracking-[0.2em]">
+            Difficulty {difficulty} · {DIFFICULTY_NAMES[difficulty]}
+          </InkRule>
           <div className="grid grid-cols-2 gap-3">
             {DECKS_BY_DIFFICULTY[difficulty].map((deck) => (
               <DeckCard
@@ -46,12 +47,10 @@ export function DeckGrid({ selectedDecks, onToggle, goldUnlocked = false }: Deck
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="overflow-hidden"
+            className="space-y-2.5 overflow-hidden pt-1"
           >
-            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-300/80">
-              ✨ Secret · Gold Decks
-            </p>
-            <div className="grid grid-cols-2 gap-3">
+            <InkRule className="text-[12px] tracking-[0.2em] text-brass-deep">★ Secret · Gold Rush ★</InkRule>
+            <div className="grid grid-cols-2 gap-3 pb-1">
               {GOLD_DECKS.map((deck) => (
                 <DeckCard
                   key={deck.id}

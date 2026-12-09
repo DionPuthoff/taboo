@@ -1,30 +1,45 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Inter } from "next/font/google";
+import { Alegreya, Alegreya_SC, Rye, Zilla_Slab } from "next/font/google";
 import "./globals.css";
 
-const baloo = Baloo_2({
+const rye = Rye({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-display",
+  weight: "400",
+  variable: "--font-rye",
   display: "swap",
 });
 
-const inter = Inter({
+const alegreyaSc = Alegreya_SC({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-body",
+  weight: ["700", "800"],
+  variable: "--font-sc",
+  display: "swap",
+});
+
+const alegreya = Alegreya({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const zillaSlab = Zilla_Slab({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-slab",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Taboo Party",
-  description: "A fast-paced, mobile-first Taboo-style party game for two teams.",
+  title: "Outlawed",
+  description: "A Wild West party game: describe the wanted word without saying any of the outlawed ones.",
   manifest: "/manifest.webmanifest",
-  applicationName: "Taboo Party",
+  applicationName: "Outlawed",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Taboo Party",
+    title: "Outlawed",
   },
   icons: {
     icon: "/icons/icon-192.svg",
@@ -37,7 +52,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#0c0a17",
+  themeColor: "#1a0f08",
   viewportFit: "cover",
 };
 
@@ -45,10 +60,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${baloo.variable} ${inter.variable}`}>
-      <body className="relative min-h-screen overflow-x-hidden bg-ink-950 font-body antialiased">
-        <div className="pointer-events-none fixed inset-0 bg-aurora-radial" />
-        <div className="relative z-10 min-h-screen">{children}</div>
+    <html
+      lang="en"
+      className={`${rye.variable} ${alegreyaSc.variable} ${alegreya.variable} ${zillaSlab.variable}`}
+    >
+      <body className="min-h-screen overflow-hidden bg-table font-serif text-ink antialiased">
+        {children}
         <ServiceWorkerRegister />
       </body>
     </html>
