@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useGameEngine } from "../../hooks/useGameEngine";
-import { readPendingGame, loadSettings } from "../../lib/storage";
+import { readPendingGame, loadSettings, saveSettings } from "../../lib/storage";
 import { CardOutcome, GameSettings } from "../../lib/types";
 import { Stage, preloadArt } from "../../components/frontier/Stage";
 import { SignShape } from "../../components/frontier/NotchButton";
@@ -52,9 +52,20 @@ function GameRunner({ settings }: { settings: GameSettings }) {
   const [lastOutcome, setLastOutcome] = useState<CardOutcome | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
 
+  // Sound on/off is a device preference (home screen speaker, pause menu), not part of the game setup.
+  const [soundOn, setSoundOn] = useState(true);
+  const toggleSound = useCallback(() => {
+    const on = !soundOn;
+    setSoundOn(on);
+    setSoundEnabled(on);
+    saveSettings({ ...loadSettings(), soundEnabled: on });
+  }, [soundOn]);
+
   useEffect(() => {
-    // The speaker switch on the home screen is a device preference, not part of the game setup.
-    setSoundEnabled(loadSettings().soundEnabled);
+    const on = loadSettings().soundEnabled;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSoundOn(on);
+    setSoundEnabled(on);
     preloadSounds();
     return () => stopSound("winner");
   }, []);
@@ -178,7 +189,13 @@ function GameRunner({ settings }: { settings: GameSettings }) {
         </p>
       </div>
 
-      <PauseDialog open={confirmLeave} onResume={keepPlaying} onEndGame={endGame} />
+      <PauseDialog
+        open={confirmLeave}
+        soundOn={soundOn}
+        onToggleSound={toggleSound}
+        onResume={keepPlaying}
+        onEndGame={endGame}
+      />
     </Stage>
   );
 }

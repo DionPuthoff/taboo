@@ -7,12 +7,14 @@ import { InkStar, StarDivider } from "../frontier/Ink";
 
 interface PauseDialogProps {
   open: boolean;
+  soundOn: boolean;
+  onToggleSound: () => void;
   onResume: () => void;
   onEndGame: () => void;
 }
 
 /** Pause notice, pinned to the sheet while the clock is stopped: resume, or end the game. */
-export function PauseDialog({ open, onResume, onEndGame }: PauseDialogProps) {
+export function PauseDialog({ open, soundOn, onToggleSound, onResume, onEndGame }: PauseDialogProps) {
   const keepRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -88,6 +90,25 @@ export function PauseDialog({ open, onResume, onEndGame }: PauseDialogProps) {
                 <NotchButton width={200} height={46} variant="line" onClick={onEndGame}>
                   <span className="text-[17px] tracking-[0.12em] text-outlaw">END GAME</span>
                 </NotchButton>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={soundOn}
+                  onClick={onToggleSound}
+                  className="inked mt-1 flex h-11 touch-manipulation items-center gap-2 px-3 font-sc text-[15px] font-extrabold tracking-[0.12em] text-ink active:translate-y-px"
+                >
+                  <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M4 9 H7.5 L12 5 V19 L7.5 15 H4 Z" />
+                    {soundOn ? (
+                      <path d="M15.5 9.2 C17 10.6 17 13.4 15.5 14.8 M18.3 6.6 C21.2 9.2 21.2 14.8 18.3 17.4" />
+                    ) : (
+                      <path d="M15.5 9.5 L20.5 14.5 M20.5 9.5 L15.5 14.5" />
+                    )}
+                  </svg>
+                  <span>
+                    Sound <span className={soundOn ? "text-cactus" : "text-outlaw"}>{soundOn ? "On" : "Off"}</span>
+                  </span>
+                </button>
               </div>
             </div>
           </motion.div>
