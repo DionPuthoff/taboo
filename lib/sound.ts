@@ -13,7 +13,7 @@ const FILES: Record<SoundName, string> = {
   draw: "/sounds/draw-cock.mp3",
   correct: "/sounds/correct-gunshot.mp3",
   skip: "/sounds/skip-whip.mp3",
-  outlawed: "/sounds/outlawed-ricochet.mp3",
+  outlawed: "/sounds/outlawed-wilhelm.mp3",
   timeup: "/sounds/timeup-whistle.mp3",
   winner: "/sounds/winner-theme.mp3",
 };

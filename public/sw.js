@@ -1,4 +1,4 @@
-const CACHE_NAME = "outlawed-v5";
+const CACHE_NAME = "outlawed-v6";
 const APP_SHELL = [
   "/",
   "/game",
@@ -13,7 +13,7 @@ const APP_SHELL = [
   "/sounds/draw-cock.mp3",
   "/sounds/correct-gunshot.mp3",
   "/sounds/skip-whip.mp3",
-  "/sounds/outlawed-ricochet.mp3",
+  "/sounds/outlawed-wilhelm.mp3",
   "/sounds/timeup-whistle.mp3",
   "/sounds/winner-theme.mp3",
 ];
