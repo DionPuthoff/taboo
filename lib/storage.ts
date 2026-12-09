@@ -3,7 +3,7 @@ import { GameSettings } from "./types";
 const SETTINGS_KEY = "taboo-party:settings";
 
 export const DEFAULT_SETTINGS: GameSettings = {
-  team1Name: "Desperados",
+  team1Name: "Cowboys",
   team2Name: "Deputies",
   roundSeconds: 60,
   totalRounds: 8,

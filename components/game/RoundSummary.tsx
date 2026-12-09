@@ -4,7 +4,7 @@ import { Stage } from "../frontier/Stage";
 import { NotchButton, SignShape } from "../frontier/NotchButton";
 import { InkRule, StarDivider } from "../frontier/Ink";
 import { CardOutcome, GameSettings, RoundRecord } from "../../lib/types";
-import { TEAM_INK } from "./ReadyScreen";
+import { TEAM_INK } from "./TeamTintype";
 import { TrailMap } from "./TrailMap";
 
 interface RoundSummaryProps {

@@ -13,6 +13,7 @@ export const ART_URLS = [
   "/art/ink-rider.webp",
   "/art/ink-mesa.webp",
   "/art/tintype-sunset.webp",
+  "/art/tintype-deputies.webp",
 ];
 
 const PAPERS = {

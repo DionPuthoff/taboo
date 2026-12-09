@@ -1,4 +1,4 @@
-const CACHE_NAME = "outlawed-v3";
+const CACHE_NAME = "outlawed-v4";
 const APP_SHELL = [
   "/",
   "/game",
@@ -8,6 +8,7 @@ const APP_SHELL = [
   "/art/ink-rider.webp",
   "/art/ink-mesa.webp",
   "/art/tintype-sunset.webp",
+  "/art/tintype-deputies.webp",
 ];
 
 self.addEventListener("install", (event) => {

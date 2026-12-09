@@ -36,7 +36,7 @@ const config: Config = {
         },
         team: {
           one: "#8a2a1c",
-          two: "#2c5560",
+          two: "#23476b",
         },
       },
       fontFamily: {

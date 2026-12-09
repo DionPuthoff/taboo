@@ -14,7 +14,8 @@ import { GameCard } from "../../components/game/GameCard";
 import { GameButtons } from "../../components/game/GameButtons";
 import { RoundSummary } from "../../components/game/RoundSummary";
 import { WinnerScreen } from "../../components/game/WinnerScreen";
-import { ReadyScreen, TEAM_INK } from "../../components/game/ReadyScreen";
+import { ReadyScreen } from "../../components/game/ReadyScreen";
+import { TEAM_INK } from "../../components/game/TeamTintype";
 import { LeaveGameDialog } from "../../components/game/LeaveGameDialog";
 
 export default function GamePage() {

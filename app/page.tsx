@@ -175,7 +175,7 @@ function RulesView({
           <TeamField
             label="Team 1"
             value={settings.team1Name}
-            placeholder="Desperados"
+            placeholder="Cowboys"
             dotColor="#9c3324"
             onChange={(v) => update("team1Name", v)}
           />
@@ -185,7 +185,7 @@ function RulesView({
           label="Team 2"
           value={settings.team2Name}
           placeholder="Deputies"
-          dotColor="#2f6672"
+          dotColor="#2f5f8a"
           onChange={(v) => update("team2Name", v)}
         />
 
