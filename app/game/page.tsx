@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useGameEngine } from "../../hooks/useGameEngine";
 import { readPendingGame, loadSettings } from "../../lib/storage";
 import { GameSettings } from "../../lib/types";
+import { Stage, InkArt } from "../../components/frontier/Stage";
+import { SignShape } from "../../components/frontier/NotchButton";
+import { SquareButton } from "../../components/frontier/SquareButton";
+import { StarDivider } from "../../components/frontier/Ink";
 import { CircularTimer } from "../../components/game/CircularTimer";
 import { GameCard } from "../../components/game/GameCard";
 import { GameButtons } from "../../components/game/GameButtons";
 import { RoundSummary } from "../../components/game/RoundSummary";
 import { WinnerScreen } from "../../components/game/WinnerScreen";
-import { ReadyScreen } from "../../components/game/ReadyScreen";
+import { ReadyScreen, TEAM_INK } from "../../components/game/ReadyScreen";
 
 export default function GamePage() {
   const router = useRouter();
@@ -30,24 +33,18 @@ export default function GamePage() {
     setSettings(pending);
   }, [router]);
 
-  if (!settings) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/20 border-t-aurora-violet" />
-      </div>
-    );
-  }
+  if (!settings) return <div className="fixed inset-0 bg-table" />;
 
   return <GameRunner settings={settings} />;
 }
 
 function GameRunner({ settings }: { settings: GameSettings }) {
+  const router = useRouter();
   const engine = useGameEngine(settings);
   const { state, secondsLeft, currentCard, startTurn, handleOutcome, continueAfterRound, restart } = engine;
 
   const teamName = state.activeTeam === 0 ? state.settings.team1Name : state.settings.team2Name;
   const nextTeamName = state.activeTeam === 0 ? state.settings.team2Name : state.settings.team1Name;
-  const teamColor = state.activeTeam === 0 ? "text-team-one" : "text-team-two";
 
   if (state.phase === "gameEnd") {
     return (
@@ -87,63 +84,60 @@ function GameRunner({ settings }: { settings: GameSettings }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 pb-10 pt-6 safe-top safe-bottom">
-      <header className="flex items-center justify-between">
-        <Link
-          href="/"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/8 text-white"
-          aria-label="Home"
-        >
-          ⌂
-        </Link>
-        <div className="text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-haze-400">
-            Round {state.currentRound} · {teamName}
-          </p>
-        </div>
-        <CircularTimer secondsLeft={secondsLeft} totalSeconds={state.settings.roundSeconds} />
-      </header>
+    <Stage>
+      <InkArt name="mesa" width={280} bottom={30} />
 
-      <div className="mt-4 flex items-center justify-center gap-6">
-        <ScorePill label={state.settings.team1Name} score={state.teamScores[0]} color="text-team-one" active={state.activeTeam === 0} />
-        <ScorePill label={state.settings.team2Name} score={state.teamScores[1]} color="text-team-two" active={state.activeTeam === 1} />
-      </div>
-
-      <div className="flex flex-1 flex-col items-center justify-center gap-8 py-8">
-        <GameCard card={currentCard} />
-        <GameButtons
-          skipsRemaining={state.skipsRemaining}
-          onOutcome={handleOutcome}
-          disabled={!currentCard}
-        />
-      </div>
-
-      <p className={`text-center text-xs font-semibold uppercase tracking-widest ${teamColor}`}>
-        {teamName} is guessing
+      <SquareButton icon="home" label="Home" onClick={() => router.push("/")} className="left-[34px] top-[44px]" />
+      <p className="inked absolute left-[90px] right-[104px] top-[58px] m-0 text-center font-sc text-[13px] font-extrabold tracking-[0.1em]">
+        ROUND {state.currentRound} OF {state.settings.totalRounds}
       </p>
-    </main>
+      <div className="absolute right-8 top-9">
+        <CircularTimer secondsLeft={secondsLeft} totalSeconds={state.settings.roundSeconds} />
+      </div>
+
+      <div className="absolute inset-x-0 top-[112px] flex justify-center gap-3">
+        <ScoreTag name={state.settings.team1Name} score={state.teamScores[0]} team={0} active={state.activeTeam === 0} />
+        <ScoreTag name={state.settings.team2Name} score={state.teamScores[1]} team={1} active={state.activeTeam === 1} />
+      </div>
+
+      <div className="absolute inset-x-0 top-[152px] flex h-[388px] items-center justify-center">
+        <GameCard card={currentCard} />
+      </div>
+
+      <div className="absolute inset-x-0 top-[548px]">
+        <GameButtons skipsRemaining={state.skipsRemaining} onOutcome={handleOutcome} disabled={!currentCard} />
+      </div>
+
+      <div className="absolute inset-x-0 top-[664px] text-center">
+        <StarDivider />
+        <p className="inked m-0 mt-1.5 font-sc text-[11px] font-extrabold tracking-[0.2em]">NOW GUESSING</p>
+        <p
+          className="inked truncate-line mx-auto mt-0.5 max-w-[300px] font-sc text-[18px] font-extrabold tracking-[0.06em]"
+          style={{ color: TEAM_INK[state.activeTeam] }}
+        >
+          {teamName}
+        </p>
+      </div>
+    </Stage>
   );
 }
 
-function ScorePill({
-  label,
-  score,
-  color,
-  active,
-}: {
-  label: string;
-  score: number;
-  color: string;
-  active: boolean;
-}) {
+function ScoreTag({ name, score, team, active }: { name: string; score: number; team: 0 | 1; active: boolean }) {
   return (
     <div
-      className={`flex items-center gap-2 rounded-full px-4 py-1.5 transition ${
-        active ? "glass-strong shadow-glass" : "opacity-50"
-      }`}
+      className={`relative h-9 w-[146px] ${active ? "" : "inked opacity-75"}`}
+      style={active ? { filter: "drop-shadow(0 3px 2px rgba(40,20,8,.35))" } : undefined}
     >
-      <span className={`font-display text-sm font-bold ${color}`}>{label}</span>
-      <span className="font-display text-sm font-bold text-white">{score}</span>
+      <SignShape width={146} height={36} variant={active ? "dark" : "line"} radius={active ? 10 : 9} />
+      <div
+        className="relative flex h-full items-center justify-center gap-2 px-3.5 font-sc text-[16px] font-extrabold tracking-[0.04em]"
+        style={{ color: active ? "#f0dcb2" : TEAM_INK[team] }}
+      >
+        <span className="truncate-line">{name}</span>
+        <span className="shrink-0 font-rye text-[18px] font-normal" style={{ color: active ? "#f0dcb2" : "#3a2112" }}>
+          {score}
+        </span>
+      </div>
     </div>
   );
 }

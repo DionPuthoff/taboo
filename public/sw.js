@@ -1,4 +1,4 @@
-const CACHE_NAME = "taboo-party-v1";
+const CACHE_NAME = "outlawed-v1";
 const APP_SHELL = ["/", "/game", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

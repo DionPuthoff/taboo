@@ -2,11 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-display: "Baloo 2", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
-}
-
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -14,40 +9,23 @@
 html,
 body {
   height: 100%;
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
 }
 
 body {
-  background-color: #07060d;
-  color: #f2effa;
-  font-family: var(--font-body);
+  background-color: #1a0f08;
+  color: #3a2112;
+  font-family: var(--font-serif), Georgia, serif;
 }
 
 ::selection {
-  background: rgba(124, 92, 255, 0.4);
+  background: rgba(138, 42, 28, 0.25);
 }
 
 @layer utilities {
-  .glass {
-    background: rgba(255, 255, 255, 0.055);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .glass-strong {
-    background: rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-  }
-
-  .safe-top {
-    padding-top: env(safe-area-inset-top);
-  }
-
-  .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
+  /* Ink printed onto the paper picks up its grain. */
+  .inked {
+    mix-blend-mode: multiply;
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -58,19 +36,33 @@ body {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
+  /* Soft fade where a scrolling list meets the paper edge. */
+  .fade-y {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 18px), transparent 100%);
+  }
+
+  .truncate-line {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
-@keyframes fade-slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Section label flanked by short ink rules. */
+.ink-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
-.animate-fade-slide-up {
-  animation: fade-slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+.ink-rule::before,
+.ink-rule::after {
+  content: "";
+  width: 34px;
+  height: 2px;
+  background: currentColor;
 }

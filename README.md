@@ -1,6 +1,7 @@
-# Taboo Party
+# Outlawed
 
-A fast-paced, mobile-first Taboo-style party game for two teams. Built with Next.js 16, React 19,
+A fast-paced, mobile-first Wild West party game for two teams: get your posse to say the
+*wanted* word without saying any of the *outlawed* words beneath it. Built with Next.js 16, React 19,
 TypeScript, Tailwind CSS, and Framer Motion.
 
 ## Features
@@ -8,14 +9,16 @@ TypeScript, Tailwind CSS, and Framer Motion.
 - **Two-team local play** — pass the device back and forth, no accounts or setup required
 - **20 curated decks, 1,000 cards** — five difficulty tiers (Easy → Expert) across topics like
   animals, food, technology, science, mythology, business, idioms, and wordplay
-- **Fully configurable rules** — round length, number of rounds, free skips, and a taboo penalty
+- **Fully configurable rules** — round length, number of rounds, free skips, and an outlaw penalty
   toggle (0 or −1 points)
 - **Deck mixing** — select any combination of decks; cards are merged and shuffled into a single
   draw pile
-- **Circular countdown timer** with an urgency pulse in the final seconds
-- **Round summaries** and a final **winner screen** with per-team stats and light confetti
+- **Brass countdown timer** that turns red and pulses in the final seconds
+- **Round summaries** and a final **winner screen** with per-team stats and falling stars
+- **Secret Gold Rush decks** — tap the end of the flourish on the deck screen to unlock them
 - **Installable PWA** with offline support via a service worker
-- **Dark glassmorphism UI**, smooth Framer Motion transitions, fully responsive and mobile-first
+- **Frontier paper UI** — aged paper, engraved landscapes and wanted-poster cards, laid out on a
+  390 × 844 sheet that scales to fit any screen
 - **LocalStorage persistence** — your settings (teams, rules, deck selection) are remembered
   between sessions
 
@@ -52,15 +55,15 @@ vercel
 
 ## How to Play
 
-1. On the home screen, name both teams, tune the round length, number of rounds, free skips, and
-   the taboo penalty, then choose one or more decks.
-2. Tap **Start Game**. On each turn, pass the device to that team's Clue Giver and tap **I'm
-   Ready!** to begin the countdown.
-3. The Clue Giver describes the word on the card **without saying it or any of the five taboo
-   words** beneath it.
-   - Tap the green **✓** when their team guesses correctly (+1 point).
-   - Tap the red **T** if a taboo word (or the word itself) is said (configurable penalty).
-   - Tap the orange **↷** to skip a card (limited by the free-skip count).
+1. Open **House Rules** to name both posses and set the round length, number of rounds, free
+   skips and the outlaw penalty. Open **Pick Decks** to choose one or more decks.
+2. Tap **Play**. On each turn, pass the device to that team's Clue Giver and tap **Ready… Draw!**
+   to start the countdown.
+3. The Clue Giver describes the **wanted** word on the card **without saying it or any of the five
+   outlawed words** beneath it.
+   - Tap the green **Got It** when their team guesses correctly (+1 point).
+   - Tap the red **Outlawed** if an outlawed word (or the word itself) is said (configurable penalty).
+   - Tap the amber **Skip** to skip a card (limited by the free-skip count).
 4. When the timer runs out, a round summary appears, then the device passes to the other team.
 5. After the configured number of rounds, the winner screen shows final scores and stats.
 
@@ -69,12 +72,12 @@ vercel
 ```
 app/
   layout.tsx          Root layout, fonts, PWA metadata
-  page.tsx            Home screen (settings + deck selection)
+  page.tsx            Home menu, House Rules and Pick Decks views
   game/page.tsx        Game screen (ready → playing → round end → game end)
-  globals.css         Design tokens and glass utilities
+  globals.css         Paper and ink utilities
 components/
-  ui/                 Button, Input, Section
-  home/               TeamInputs, NumberSelector, RuleSelector, DeckCard, DeckGrid
+  frontier/           Stage (scaled paper sheet), NotchButton, SquareButton, ink ornaments
+  home/               TeamField, NumberSelector, RuleSelector, DeckCard, DeckGrid
   game/               CircularTimer, GameCard, GameButtons, RoundSummary, WinnerScreen, ReadyScreen
 hooks/
   useGameEngine.ts    Timer, turn, scoring, and phase-transition logic
@@ -84,6 +87,7 @@ lib/
   cards/              One JSON file per deck (50 cards each) + merge/shuffle helpers
   storage.ts          LocalStorage/sessionStorage helpers
 public/
+  art/                Paper sheets and engraved landscape art
   manifest.webmanifest, sw.js, icons/   PWA assets
 ```
 

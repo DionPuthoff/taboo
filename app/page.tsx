@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "../components/ui/Button";
-import { Section } from "../components/ui/Section";
-import { TeamInputs } from "../components/home/TeamInputs";
+import { Stage, InkArt } from "../components/frontier/Stage";
+import { NotchButton } from "../components/frontier/NotchButton";
+import { SquareButton } from "../components/frontier/SquareButton";
+import { InkRule, StarDivider, Swash } from "../components/frontier/Ink";
+import { TeamField } from "../components/home/TeamField";
 import { NumberSelector } from "../components/home/NumberSelector";
 import { RuleSelector } from "../components/home/RuleSelector";
 import { DeckGrid } from "../components/home/DeckGrid";
@@ -19,12 +21,22 @@ import {
 } from "../lib/storage";
 import { GameSettings } from "../lib/types";
 
+type View = "menu" | "rules" | "decks";
+
+const fade = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+  transition: { duration: 0.2 },
+};
+
 export default function HomePage() {
   const router = useRouter();
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
   const [hydrated, setHydrated] = useState(false);
   const [goldUnlocked, setGoldUnlocked] = useState(false);
   const [showGoldToast, setShowGoldToast] = useState(false);
+  const [view, setView] = useState<View>("menu");
 
   useEffect(() => {
     // Reading localStorage must happen after mount (server has no localStorage),
@@ -64,50 +76,124 @@ export default function HomePage() {
     setTimeout(() => setShowGoldToast(false), 2400);
   };
 
-  const totalCards = settings.selectedDecks.length * 50;
-  const canStart = settings.selectedDecks.length > 0 && settings.team1Name.trim() && settings.team2Name.trim();
+  const hasDecks = settings.selectedDecks.length > 0;
+  const hasNames = Boolean(settings.team1Name.trim() && settings.team2Name.trim());
+  const canStart = hasDecks && hasNames;
 
   const handleStart = () => {
-    if (!canStart) return;
+    if (!hasNames) return setView("rules");
+    if (!hasDecks) return setView("decks");
     stashPendingGame(settings);
     router.push("/game");
   };
 
-  if (!hydrated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/20 border-t-aurora-violet" />
-      </div>
-    );
-  }
+  if (!hydrated) return <div className="fixed inset-0 bg-table" />;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-4 pb-32 pt-10 safe-top">
-      <motion.header
-        initial={{ opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-center"
-      >
-        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-aurora-violet">
-          Party Game
-        </p>
-        <h1 className="mt-1 font-display text-4xl font-extrabold text-white">Taboo Party</h1>
-        <p className="mt-2 text-sm text-haze-400">
-          Describe the word. Avoid the taboo list. Beat the clock.
-        </p>
-      </motion.header>
-
-      <div className="animate-fade-slide-up space-y-4">
-        <Section title="Teams">
-          <TeamInputs
-            team1Name={settings.team1Name}
-            team2Name={settings.team2Name}
-            onChangeTeam1={(v) => update("team1Name", v)}
-            onChangeTeam2={(v) => update("team2Name", v)}
+    <AnimatePresence mode="wait">
+      {view === "menu" && (
+        <motion.div key="menu" {...fade}>
+          <MenuView onPlay={handleStart} onDecks={() => setView("decks")} onRules={() => setView("rules")} />
+        </motion.div>
+      )}
+      {view === "rules" && (
+        <motion.div key="rules" {...fade}>
+          <RulesView settings={settings} update={update} onBack={() => setView("menu")} />
+        </motion.div>
+      )}
+      {view === "decks" && (
+        <motion.div key="decks" {...fade}>
+          <DecksView
+            settings={settings}
+            goldUnlocked={goldUnlocked}
+            showGoldToast={showGoldToast}
+            canStart={canStart}
+            hasNames={hasNames}
+            onToggle={toggleDeck}
+            onSecret={handleSecretUnlock}
+            onStart={handleStart}
+            onBack={() => setView("menu")}
           />
-        </Section>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
-        <Section title="Rules" subtitle="Tune the pace and stakes">
+function MenuView({ onPlay, onDecks, onRules }: { onPlay: () => void; onDecks: () => void; onRules: () => void }) {
+  return (
+    <Stage paper="home">
+      <div className="inked absolute inset-x-0 top-[178px] flex flex-col items-center">
+        <h1 className="m-0 font-rye text-[54px] leading-none">OUTLAWED</h1>
+        <svg width={286} height={30} viewBox="0 0 286 30" aria-hidden className="mt-0.5">
+          <g fill="none" stroke="#3a2112" strokeWidth={2.2} strokeLinecap="round">
+            <path d="M14 14 C80 24 160 4 236 10 C258 12 270 16 268 22 C266 28 256 27 256 21 C256 17 261 16 263 18" />
+            <path d="M14 14 C9 13 6 10 9 8" />
+          </g>
+        </svg>
+        <div className="mt-2.5 flex items-center gap-2.5">
+          <span className="h-0.5 w-11 bg-ink" />
+          <span className="font-sc text-[15px] font-extrabold tracking-[0.14em]">A Wild West Party Game</span>
+          <span className="h-0.5 w-11 bg-ink" />
+        </div>
+        <StarDivider className="mt-3" />
+      </div>
+
+      <div className="absolute inset-x-0 top-[506px] flex flex-col items-center gap-5">
+        <NotchButton width={300} height={70} onClick={onPlay}>
+          <span className="text-[36px] tracking-[0.08em]">PLAY</span>
+        </NotchButton>
+        <NotchButton width={280} height={52} variant="line" onClick={onDecks}>
+          <span className="text-[20px] tracking-[0.12em]">PICK DECKS</span>
+        </NotchButton>
+        <NotchButton width={280} height={52} variant="line" onClick={onRules} className="-mt-1.5">
+          <span className="text-[20px] tracking-[0.12em]">HOUSE RULES</span>
+        </NotchButton>
+      </div>
+    </Stage>
+  );
+}
+
+function RulesView({
+  settings,
+  update,
+  onBack,
+}: {
+  settings: GameSettings;
+  update: <K extends keyof GameSettings>(key: K, value: GameSettings[K]) => void;
+  onBack: () => void;
+}) {
+  return (
+    <Stage>
+      <InkArt name="rider" width={290} bottom={32} />
+      <SquareButton icon="back" label="Back" onClick={onBack} className="left-[34px] top-[44px]" />
+      <div className="absolute left-[84px] right-[84px] top-[50px] text-center">
+        <h1 className="inked m-0 font-rye text-[32px] leading-[1.05]">HOUSE RULES</h1>
+        <Swash className="mt-1" />
+      </div>
+
+      <div className="absolute left-10 right-10 top-[140px]">
+        <InkRule className="text-[15px]">The Posses</InkRule>
+        <div className="mt-2.5">
+          <TeamField
+            label="Team 1"
+            value={settings.team1Name}
+            placeholder="Desperados"
+            dotColor="#9c3324"
+            onChange={(v) => update("team1Name", v)}
+          />
+        </div>
+        <p className="inked mb-1 mt-2 text-center font-rye text-[16px]">VS</p>
+        <TeamField
+          label="Team 2"
+          value={settings.team2Name}
+          placeholder="Deputies"
+          dotColor="#2f6672"
+          onChange={(v) => update("team2Name", v)}
+        />
+
+        <InkRule className="mt-[22px] text-[15px]">The Rules</InkRule>
+        <div className="mt-1">
           <NumberSelector
             label="Round Length"
             value={settings.roundSeconds}
@@ -117,7 +203,6 @@ export default function HomePage() {
             formatValue={(v) => `${v}s`}
             onChange={(v) => update("roundSeconds", v)}
           />
-          <div className="my-1 h-px bg-white/8" />
           <NumberSelector
             label="Number of Rounds"
             value={settings.totalRounds}
@@ -125,7 +210,6 @@ export default function HomePage() {
             max={10}
             onChange={(v) => update("totalRounds", v)}
           />
-          <div className="my-1 h-px bg-white/8" />
           <NumberSelector
             label="Free Skips"
             value={settings.freeSkips}
@@ -133,57 +217,88 @@ export default function HomePage() {
             max={10}
             onChange={(v) => update("freeSkips", v)}
           />
-          <div className="my-1 h-px bg-white/8" />
-          <RuleSelector
-            tabooPenalty={settings.tabooPenalty}
-            onChangePenalty={(v) => update("tabooPenalty", v)}
-          />
-        </Section>
+          <RuleSelector tabooPenalty={settings.tabooPenalty} onChangePenalty={(v) => update("tabooPenalty", v)} />
+        </div>
+      </div>
+    </Stage>
+  );
+}
 
-        <Section
-          title="Choose Your Decks"
-          subtitle={`${settings.selectedDecks.length} decks selected · ${totalCards} cards`}
-          headerRight={
-            <button
-              type="button"
-              onClick={handleSecretUnlock}
-              aria-label="???"
-              tabIndex={-1}
-              className="h-6 w-6 shrink-0 rounded-full opacity-[0.04] outline-none transition hover:opacity-20 focus-visible:opacity-40"
-            />
-          }
-        >
-          <DeckGrid
-            selectedDecks={settings.selectedDecks}
-            onToggle={toggleDeck}
-            goldUnlocked={goldUnlocked}
-          />
-        </Section>
+function DecksView({
+  settings,
+  goldUnlocked,
+  showGoldToast,
+  canStart,
+  hasNames,
+  onToggle,
+  onSecret,
+  onStart,
+  onBack,
+}: {
+  settings: GameSettings;
+  goldUnlocked: boolean;
+  showGoldToast: boolean;
+  canStart: boolean;
+  hasNames: boolean;
+  onToggle: (id: string) => void;
+  onSecret: () => void;
+  onStart: () => void;
+  onBack: () => void;
+}) {
+  const count = settings.selectedDecks.length;
+  const startLabel = canStart ? "SADDLE UP" : !hasNames ? "NAME BOTH POSSES" : "PICK A DECK";
+
+  return (
+    <Stage>
+      <SquareButton icon="back" label="Back" onClick={onBack} className="left-[34px] top-[44px]" />
+      <div className="absolute left-[84px] right-[84px] top-[50px] text-center">
+        <h1 className="inked m-0 font-rye text-[28px] leading-[1.05]">PICK YOUR DECKS</h1>
+      </div>
+      <div className="absolute inset-x-0 top-[109px]">
+        <Swash />
+      </div>
+      {/* Hidden: tap the end of the flourish to reveal the Gold Rush decks. */}
+      <button
+        type="button"
+        onClick={onSecret}
+        aria-label="???"
+        tabIndex={-1}
+        className="absolute right-[70px] top-[106px] h-7 w-7 rounded-full opacity-0"
+      />
+      <p className="inked absolute inset-x-0 top-[138px] m-0 text-center text-[16px] italic">
+        {count} {count === 1 ? "deck" : "decks"} selected · {count * 50} cards
+      </p>
+
+      <div className="fade-y no-scrollbar absolute bottom-[112px] left-[30px] right-[30px] top-[168px] overflow-y-auto px-1.5 pb-4 pt-3.5">
+        <DeckGrid selectedDecks={settings.selectedDecks} onToggle={onToggle} goldUnlocked={goldUnlocked} />
+      </div>
+
+      <div className="absolute inset-x-0 bottom-[38px]">
+        <NotchButton width={300} height={60} onClick={onStart} disabled={!canStart}>
+          <span className={canStart ? "text-[24px] tracking-[0.1em]" : "text-[18px] tracking-[0.08em]"}>{startLabel}</span>
+        </NotchButton>
       </div>
 
       <AnimatePresence>
         {showGoldToast && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed left-1/2 top-6 z-30 -translate-x-1/2 rounded-full border border-amber-300/50 bg-gradient-to-r from-amber-400/90 to-yellow-300/90 px-5 py-2.5 shadow-[0_0_30px_rgba(251,191,36,0.5)]"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            className="absolute inset-x-0 top-[150px] z-30 flex justify-center"
           >
-            <p className="font-display text-sm font-bold text-ink-950">
-              ✨ Secret gold decks unlocked!
+            <p
+              className="m-0 whitespace-nowrap rounded-full border-2 border-[#fff3d6] px-4 py-1.5 font-sc text-[14px] font-extrabold text-[#2a170b]"
+              style={{
+                background: "linear-gradient(140deg, #f8dc86, #dca541 55%, #b07a22)",
+                boxShadow: "0 0 22px rgba(242,190,80,.6)",
+              }}
+            >
+              ★ Gold Rush! Secret decks unlocked
             </p>
           </motion.div>
         )}
       </AnimatePresence>
-
-      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md px-4 pb-6 pt-4 safe-bottom">
-        <div className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-ink-950 to-transparent" />
-        <div className="relative">
-          <Button fullWidth size="xl" onClick={handleStart} disabled={!canStart}>
-            {canStart ? "Start Game" : "Select at Least One Deck"}
-          </Button>
-        </div>
-      </div>
-    </main>
+    </Stage>
   );
 }

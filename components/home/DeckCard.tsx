@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { CheckBadge } from "../frontier/Ink";
 import { DeckMeta } from "../../lib/types";
 
 interface DeckCardProps {
@@ -10,73 +10,51 @@ interface DeckCardProps {
   gold?: boolean;
 }
 
-const difficultyDots: Record<number, string> = {
-  1: "bg-emerald-400",
-  2: "bg-lime-400",
-  3: "bg-amber-400",
-  4: "bg-orange-400",
-  5: "bg-rose-400",
-};
-
 export function DeckCard({ deck, selected, onToggle, gold = false }: DeckCardProps) {
-  if (gold) {
-    return (
-      <motion.button
-        type="button"
-        whileTap={{ scale: 0.96 }}
-        onClick={() => onToggle(deck.id)}
-        className={`relative flex flex-col justify-between overflow-hidden rounded-3xl border p-4 text-left transition-all ${
-          selected
-            ? "border-amber-300/80 bg-gradient-to-br from-amber-400/25 via-yellow-300/15 to-amber-600/25 shadow-[0_0_30px_rgba(251,191,36,0.35)]"
-            : "border-amber-400/40 bg-gradient-to-br from-amber-400/10 via-yellow-300/5 to-amber-600/10 hover:from-amber-400/15 hover:to-amber-600/15"
-        }`}
-      >
-        <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-amber-300/20 blur-xl" />
-        <div className="flex items-start justify-between">
-          <span className="text-sm">✨</span>
-          <span className="text-[11px] font-semibold text-amber-200/80">{deck.cardCount} cards</span>
-        </div>
-        <div className="mt-3">
-          <p className="font-display text-sm font-semibold leading-tight text-amber-100">
-            {deck.shortName}
-          </p>
-          <p className="mt-1 text-[11px] leading-snug text-amber-200/60 line-clamp-2">
-            {deck.description}
-          </p>
-        </div>
-        {selected && (
-          <div className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[11px] text-ink-950">
-            ✓
-          </div>
-        )}
-      </motion.button>
-    );
-  }
+  const stars = "★".repeat(deck.difficulty);
+
+  const surface = gold
+    ? {
+        background: "linear-gradient(140deg, #f8dc86, #dca541 55%, #b07a22)",
+        border: selected ? "3px solid #fff3d6" : "2px solid #7a520f",
+        boxShadow: selected
+          ? "0 0 18px rgba(242,190,80,.6), 0 4px 8px rgba(40,20,8,.35)"
+          : "0 3px 6px rgba(40,20,8,.3)",
+      }
+    : {
+        background: "radial-gradient(ellipse at 50% 40%, #fdf6e3, #f3e2bd 70%, #e2c690)",
+        border: selected ? "3px solid #a83526" : "2px solid #6b4423",
+        boxShadow: selected ? "0 4px 8px rgba(40,20,8,.35)" : "0 3px 6px rgba(40,20,8,.25)",
+      };
 
   return (
-    <motion.button
+    <button
       type="button"
-      whileTap={{ scale: 0.96 }}
       onClick={() => onToggle(deck.id)}
-      className={`relative flex flex-col justify-between rounded-3xl border p-4 text-left transition-all ${
-        selected
-          ? "border-aurora-violet/70 bg-aurora-violet/15 shadow-glow"
-          : "border-white/10 bg-white/5 hover:bg-white/8"
-      }`}
+      aria-pressed={selected}
+      className={`relative min-h-[108px] rounded-[9px] px-3.5 pb-3.5 pt-3 text-left transition active:scale-[0.97] ${
+        selected ? "" : "opacity-[0.62]"
+      } ${gold ? "text-[#2a170b]" : "text-ink"}`}
+      style={surface}
     >
-      <div className="flex items-start justify-between">
-        <span className={`h-2.5 w-2.5 rounded-full ${difficultyDots[deck.difficulty]}`} />
-        <span className="text-[11px] font-semibold text-haze-400">{deck.cardCount} cards</span>
-      </div>
-      <div className="mt-3">
-        <p className="font-display text-sm font-semibold leading-tight text-white">{deck.shortName}</p>
-        <p className="mt-1 text-[11px] leading-snug text-haze-400 line-clamp-2">{deck.description}</p>
-      </div>
-      {selected && (
-        <div className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-aurora-violet text-[11px] text-white">
-          ✓
-        </div>
+      {!gold && (
+        <span className="pointer-events-none absolute inset-[5px] rounded-[5px] border border-ink-soft/45" aria-hidden />
       )}
-    </motion.button>
+      {selected && !gold && <CheckBadge />}
+      <span className="flex items-center justify-between font-sc text-[13px] font-extrabold">
+        <span className={`text-[14px] tracking-[0.05em] ${gold ? "" : "text-brass"}`} aria-label={`Difficulty ${deck.difficulty}`}>
+          {stars}
+        </span>
+        <span>{deck.cardCount} cards</span>
+      </span>
+      <span className="mt-2 block font-slab text-[19px] font-bold leading-[1.1]">{deck.shortName}</span>
+      <span
+        className={`mt-0.5 line-clamp-2 font-serif text-[13px] italic leading-[1.25] ${
+          gold ? "text-[#4e3019]" : "text-ink-soft"
+        }`}
+      >
+        {deck.description}
+      </span>
+    </button>
   );
 }
