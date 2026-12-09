@@ -20,6 +20,7 @@ import {
   stashPendingGame,
 } from "../lib/storage";
 import { GameSettings } from "../lib/types";
+import { playSound, preloadSounds, setSoundEnabled } from "../lib/sound";
 
 type View = "menu" | "rules" | "decks";
 
@@ -41,10 +42,13 @@ export default function HomePage() {
     // Reading localStorage must happen after mount (server has no localStorage),
     // so this one-time sync from storage is an intentional exception to the
     // "no setState in effect" guideline rather than a derivable render value.
+    const stored = loadSettings();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSettings(loadSettings());
+    setSettings(stored);
+    setSoundEnabled(stored.soundEnabled);
     setGoldUnlocked(loadGoldUnlocked());
     preloadArt();
+    preloadSounds();
   }, []);
 
   const update = <K extends keyof GameSettings>(key: K, value: GameSettings[K]) => {
@@ -82,15 +86,29 @@ export default function HomePage() {
   const handleStart = () => {
     if (!hasNames) return setView("rules");
     if (!hasDecks) return setView("decks");
+    playSound("start");
     stashPendingGame(settings);
     router.push("/game");
+  };
+
+  const toggleSound = () => {
+    const on = !settings.soundEnabled;
+    update("soundEnabled", on);
+    setSoundEnabled(on);
+    if (on) playSound("draw");
   };
 
   return (
     <AnimatePresence mode="wait" initial={false}>
       {view === "menu" && (
         <motion.div key="menu" {...fade}>
-          <MenuView onPlay={handleStart} onDecks={() => setView("decks")} onRules={() => setView("rules")} />
+          <MenuView
+            soundOn={settings.soundEnabled}
+            onToggleSound={toggleSound}
+            onPlay={handleStart}
+            onDecks={() => setView("decks")}
+            onRules={() => setView("rules")}
+          />
         </motion.div>
       )}
       {view === "rules" && (
@@ -117,9 +135,27 @@ export default function HomePage() {
   );
 }
 
-function MenuView({ onPlay, onDecks, onRules }: { onPlay: () => void; onDecks: () => void; onRules: () => void }) {
+function MenuView({
+  soundOn,
+  onToggleSound,
+  onPlay,
+  onDecks,
+  onRules,
+}: {
+  soundOn: boolean;
+  onToggleSound: () => void;
+  onPlay: () => void;
+  onDecks: () => void;
+  onRules: () => void;
+}) {
   return (
     <Stage paper="home">
+      <SquareButton
+        icon={soundOn ? "sound" : "mute"}
+        label={soundOn ? "Turn sound off" : "Turn sound on"}
+        onClick={onToggleSound}
+        className="right-[34px] top-[44px]"
+      />
       <div className="inked absolute inset-x-0 top-[178px] flex flex-col items-center">
         <h1 className="m-0 font-rye text-[54px] leading-none">OUTLAWED</h1>
         <svg width={286} height={30} viewBox="0 0 286 30" aria-hidden className="mt-0.5">

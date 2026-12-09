@@ -1,4 +1,4 @@
-const CACHE_NAME = "outlawed-v4";
+const CACHE_NAME = "outlawed-v5";
 const APP_SHELL = [
   "/",
   "/game",
@@ -9,6 +9,13 @@ const APP_SHELL = [
   "/art/ink-mesa.webp",
   "/art/tintype-sunset.webp",
   "/art/tintype-deputies.webp",
+  "/sounds/start-gallop.mp3",
+  "/sounds/draw-cock.mp3",
+  "/sounds/correct-gunshot.mp3",
+  "/sounds/skip-whip.mp3",
+  "/sounds/outlawed-ricochet.mp3",
+  "/sounds/timeup-whistle.mp3",
+  "/sounds/winner-theme.mp3",
 ];
 
 self.addEventListener("install", (event) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useGameEngine } from "../../hooks/useGameEngine";
 import { readPendingGame, loadSettings } from "../../lib/storage";
@@ -17,6 +17,9 @@ import { WinnerScreen } from "../../components/game/WinnerScreen";
 import { ReadyScreen } from "../../components/game/ReadyScreen";
 import { TEAM_INK } from "../../components/game/TeamTintype";
 import { LeaveGameDialog } from "../../components/game/LeaveGameDialog";
+import { playSound, preloadSounds, setSoundEnabled, stopSound, SoundName } from "../../lib/sound";
+
+const OUTCOME_SOUND: Record<CardOutcome, SoundName> = { correct: "correct", skip: "skip", taboo: "outlawed" };
 
 export default function GamePage() {
   const router = useRouter();
@@ -49,12 +52,39 @@ function GameRunner({ settings }: { settings: GameSettings }) {
   const [lastOutcome, setLastOutcome] = useState<CardOutcome | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
 
+  useEffect(() => {
+    // The speaker switch on the home screen is a device preference, not part of the game setup.
+    setSoundEnabled(loadSettings().soundEnabled);
+    preloadSounds();
+    return () => stopSound("winner");
+  }, []);
+
+  // Time's up: the clock ran out (playing -> round or game end). Leaving mid-turn never gets here.
+  const prevPhase = useRef(state.phase);
+  useEffect(() => {
+    const was = prevPhase.current;
+    prevPhase.current = state.phase;
+    if (was !== "playing") return;
+    if (state.phase === "roundEnd") playSound("timeup");
+    if (state.phase === "gameEnd") {
+      playSound("timeup");
+      playSound("winner", 1.6);
+    }
+  }, [state.phase]);
+
+  const draw = useCallback(() => {
+    playSound("draw");
+    startTurn();
+  }, [startTurn]);
+
   const play = useCallback(
     (outcome: CardOutcome) => {
+      if (outcome === "skip" && state.skipsRemaining <= 0) return;
+      playSound(OUTCOME_SOUND[outcome]);
       setLastOutcome(outcome);
       handleOutcome(outcome);
     },
-    [handleOutcome],
+    [handleOutcome, state.skipsRemaining],
   );
 
   const askToLeave = () => {
@@ -78,7 +108,10 @@ function GameRunner({ settings }: { settings: GameSettings }) {
       <WinnerScreen
         settings={state.settings}
         teamStats={state.teamStats}
-        onPlayAgain={() => restart(state.settings)}
+        onPlayAgain={() => {
+          stopSound("winner");
+          restart(state.settings);
+        }}
       />
     );
   }
@@ -105,7 +138,7 @@ function GameRunner({ settings }: { settings: GameSettings }) {
         activeTeam={state.activeTeam}
         currentRound={state.currentRound}
         teamScores={state.teamScores}
-        onReady={startTurn}
+        onReady={draw}
       />
     );
   }

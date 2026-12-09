@@ -2,11 +2,13 @@
 
 import { buzz } from "../../lib/haptics";
 
-type Icon = "back" | "home";
+type Icon = "back" | "home" | "sound" | "mute";
 
 const ICONS: Record<Icon, string> = {
   back: "M25 14 L17 22 L25 30",
   home: "M13 22 L22 14 L31 22 M15 21 V31 H29 V21",
+  sound: "M11 19 H16 L22 14 V30 L16 25 H11 Z M26 18.5 C28.2 20.5 28.2 23.5 26 25.5 M29.5 15.5 C33.5 19 33.5 25 29.5 28.5",
+  mute: "M11 19 H16 L22 14 V30 L16 25 H11 Z M26.5 19 L33 25.5 M33 19 L26.5 25.5",
 };
 
 const SHAPE = "M7 0 H37 A7 7 0 0 0 44 7 V37 A7 7 0 0 0 37 44 H7 A7 7 0 0 0 0 37 V7 A7 7 0 0 0 7 0 Z";
