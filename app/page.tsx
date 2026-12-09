@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Stage, InkArt } from "../components/frontier/Stage";
+import { Stage, InkArt, preloadArt } from "../components/frontier/Stage";
 import { NotchButton } from "../components/frontier/NotchButton";
 import { SquareButton } from "../components/frontier/SquareButton";
 import { InkRule, StarDivider, Swash } from "../components/frontier/Ink";
@@ -33,7 +33,6 @@ const fade = {
 export default function HomePage() {
   const router = useRouter();
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
-  const [hydrated, setHydrated] = useState(false);
   const [goldUnlocked, setGoldUnlocked] = useState(false);
   const [showGoldToast, setShowGoldToast] = useState(false);
   const [view, setView] = useState<View>("menu");
@@ -45,7 +44,7 @@ export default function HomePage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSettings(loadSettings());
     setGoldUnlocked(loadGoldUnlocked());
-    setHydrated(true);
+    preloadArt();
   }, []);
 
   const update = <K extends keyof GameSettings>(key: K, value: GameSettings[K]) => {
@@ -87,10 +86,8 @@ export default function HomePage() {
     router.push("/game");
   };
 
-  if (!hydrated) return <div className="fixed inset-0 bg-table" />;
-
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" initial={false}>
       {view === "menu" && (
         <motion.div key="menu" {...fade}>
           <MenuView onPlay={handleStart} onDecks={() => setView("decks")} onRules={() => setView("rules")} />

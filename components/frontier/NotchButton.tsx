@@ -1,6 +1,7 @@
 "use client";
 
-import { ButtonHTMLAttributes, ReactNode, useId } from "react";
+import { ButtonHTMLAttributes, ReactNode, Ref, useId } from "react";
+import { buzz } from "../../lib/haptics";
 
 /** Outline of a sign with scooped-out corners, optionally inset by `d`. */
 export function notchPath(w: number, h: number, r = 10, d = 0): string {
@@ -73,7 +74,11 @@ interface NotchButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   height: number;
   variant?: Variant;
   children: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
 }
+
+/** How far the sign stands off the paper, and how far it sinks when pressed. */
+const LIFT = 4;
 
 export function NotchButton({
   width,
@@ -82,30 +87,48 @@ export function NotchButton({
   children,
   className = "",
   style,
+  onPointerDown,
+  ref,
   ...props
 }: NotchButtonProps) {
   const dark = variant === "dark";
   return (
     <button
+      ref={ref}
       type="button"
-      className={`group relative mx-auto block shrink-0 transition-transform duration-100 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45 ${
+      className={`group relative mx-auto block shrink-0 touch-manipulation outline-none focus-visible:drop-shadow-[0_0_6px_rgba(217,164,65,.9)] disabled:pointer-events-none disabled:opacity-45 ${
         dark ? "" : "inked"
       } ${className}`}
       style={{
         width,
-        height,
-        filter: dark ? "drop-shadow(0 3px 2px rgba(40,20,8,.35))" : undefined,
+        height: height + LIFT,
+        filter: dark ? "drop-shadow(0 6px 6px rgba(40,20,8,.35))" : undefined,
         ...style,
+      }}
+      onPointerDown={(e) => {
+        buzz();
+        onPointerDown?.(e);
       }}
       {...props}
     >
-      <SignShape width={width} height={height} variant={variant} />
+      {/* The sign's edge, showing beneath the face. */}
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="absolute left-0" style={{ top: LIFT }}>
+        <path d={notchPath(width, height, 10)} fill={dark ? "#1a0d05" : "rgba(58,33,18,.38)"} />
+      </svg>
       <span
-        className={`relative flex h-full items-center justify-center gap-2 px-5 font-sc font-extrabold ${
-          dark ? "text-paper-cream" : "text-ink"
-        }`}
+        className="absolute inset-x-0 top-0 block transition-[transform,filter] duration-75 ease-out group-hover:brightness-110 group-active:brightness-95"
+        style={{ height }}
       >
-        {children}
+        <span className="absolute inset-0 block transition-transform duration-75 ease-out group-active:translate-y-[3px]">
+          <SignShape width={width} height={height} variant={variant} />
+          <span
+            className={`relative flex h-full items-center justify-center gap-2 px-5 font-sc font-extrabold ${
+              dark ? "text-paper-cream [text-shadow:0_1px_0_rgba(0,0,0,.45)]" : "text-ink"
+            }`}
+          >
+            {children}
+          </span>
+        </span>
       </span>
     </button>
   );

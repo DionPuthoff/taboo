@@ -1,32 +1,50 @@
 "use client";
 
 import Image from "next/image";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef } from "react";
 
 /** Every screen is laid out on a 390 × 844 sheet, then scaled to fit the device. */
 export const STAGE_W = 390;
 export const STAGE_H = 844;
 
+export const ART_URLS = [
+  "/art/paper-home.webp",
+  "/art/paper-blank.webp",
+  "/art/ink-rider.webp",
+  "/art/ink-mesa.webp",
+  "/art/ink-cactus.webp",
+  "/art/tintype-sunset.webp",
+];
+
 const PAPERS = {
-  home: "/art/paper-home.jpg",
-  blank: "/art/paper-blank.jpg",
+  home: "/art/paper-home.webp",
+  blank: "/art/paper-blank.webp",
 } as const;
+
+/**
+ * Inline script for <head>: sets the sheet's scale before the first paint, so the
+ * page shows at the right size without waiting for React. Stage refines it after.
+ */
+export const STAGE_SCALE_SCRIPT = `(function(){try{var s=Math.min(innerWidth/${STAGE_W},innerHeight/${STAGE_H});document.documentElement.style.setProperty('--stage-scale',String(s))}catch(e){}})();`;
 
 interface StageProps {
   paper?: keyof typeof PAPERS;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export function Stage({ paper = "blank", children }: StageProps) {
   const frameRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
 
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
     const fit = () => {
       const { width, height } = el.getBoundingClientRect();
-      setScale(Math.min(width / STAGE_W, height / STAGE_H));
+      if (!width || !height) return;
+      document.documentElement.style.setProperty(
+        "--stage-scale",
+        String(Math.min(width / STAGE_W, height / STAGE_H)),
+      );
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -49,19 +67,18 @@ export function Stage({ paper = "blank", children }: StageProps) {
         <div
           className="absolute left-1/2 top-1/2"
           style={{
-            width: STAGE_W * scale,
-            height: STAGE_H * scale,
+            width: `calc(${STAGE_W}px * var(--stage-scale, 1))`,
+            height: `calc(${STAGE_H}px * var(--stage-scale, 1))`,
             transform: "translate(-50%, -50%)",
-            visibility: scale ? "visible" : "hidden",
           }}
         >
           <div
             className="relative overflow-hidden rounded-[28px] text-ink"
             style={{
-              background: "#e6cfa0",
               width: STAGE_W,
               height: STAGE_H,
-              transform: `scale(${scale})`,
+              background: "#e6cfa0",
+              transform: "scale(var(--stage-scale, 1))",
               transformOrigin: "top left",
             }}
           >
@@ -71,6 +88,7 @@ export function Stage({ paper = "blank", children }: StageProps) {
               width={1068}
               height={2172}
               priority
+              unoptimized
               className="pointer-events-none absolute top-0 h-[844px] w-[415px] max-w-none select-none"
               style={{ left: -12.5 }}
             />
@@ -83,9 +101,9 @@ export function Stage({ paper = "blank", children }: StageProps) {
 }
 
 const ART = {
-  rider: { src: "/art/ink-rider.png", w: 708, h: 492, alt: "A cowboy riding past the mesas" },
-  mesa: { src: "/art/ink-mesa.png", w: 666, h: 216, alt: "" },
-  cactus: { src: "/art/ink-cactus.png", w: 723, h: 342, alt: "" },
+  rider: { src: "/art/ink-rider.webp", w: 708, h: 492, alt: "A cowboy riding past the mesas" },
+  mesa: { src: "/art/ink-mesa.webp", w: 666, h: 216, alt: "" },
+  cactus: { src: "/art/ink-cactus.webp", w: 723, h: 342, alt: "" },
 } as const;
 
 /** An engraved landscape strip printed along the bottom of the sheet. */
@@ -98,8 +116,23 @@ export function InkArt({ name, width = 290, bottom = 30 }: { name: keyof typeof 
       alt={art.alt}
       width={art.w}
       height={art.h}
+      unoptimized
       className="inked pointer-events-none absolute select-none"
       style={{ left: (STAGE_W - width) / 2, bottom, width, height }}
     />
   );
+}
+
+/** Warm the browser cache with every sheet and drawing so later screens appear instantly. */
+export function preloadArt() {
+  if (typeof window === "undefined") return;
+  const run = () => {
+    for (const url of ART_URLS) {
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = url;
+    }
+  };
+  if ("requestIdleCallback" in window) window.requestIdleCallback(run);
+  else setTimeout(run, 300);
 }

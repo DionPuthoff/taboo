@@ -1,19 +1,63 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Card } from "../../lib/types";
+import { Card, CardOutcome } from "../../lib/types";
 
 interface GameCardProps {
   card: Card | null;
+  /** How the previous card was played: it leaves in a matching direction. */
+  lastOutcome?: CardOutcome | null;
 }
+
+/** Got It flies off right, Skip slides off left, Outlawed drops away. */
+const cardVariants = {
+  enter: { opacity: 0, y: 30, rotate: -3, scale: 0.94 },
+  center: { opacity: 1, x: 0, y: 0, rotate: -1, scale: 1 },
+  exit: (outcome: CardOutcome | null) =>
+    outcome === "correct"
+      ? { opacity: 0, x: 320, y: -30, rotate: 14, transition: { duration: 0.32, ease: "easeIn" as const } }
+      : outcome === "skip"
+        ? { opacity: 0, x: -320, rotate: -12, transition: { duration: 0.3, ease: "easeIn" as const } }
+        : outcome === "taboo"
+          ? { opacity: 0, y: 140, rotate: 6, scale: 0.9, transition: { duration: 0.32, ease: "easeIn" as const } }
+          : { opacity: 0, y: -24, scale: 0.96, transition: { duration: 0.2 } },
+};
 
 const CARD_W = 312;
 const TEXT_W = 268;
 
-/** Shrink the wanted word so its longest single word always fits on one line. */
-function wordSize(word: string): number {
-  const longest = Math.max(...word.split(/\s+/).map((w) => w.length), 1);
-  return Math.max(26, Math.min(48, Math.floor(TEXT_W / (longest * 0.74))));
+/** Height reserved for the wanted word, so the card never changes size. */
+const WORD_BOX_H = 84;
+const RYE_EM = 0.74; // average Rye capital width, in ems
+
+/** Shortest possible "longest line" when the words are split across `n` lines. */
+function bestLineLength(words: string[], n: number): number {
+  if (n === 1 || words.length < n) return words.join(" ").length;
+  let best = Infinity;
+  for (let i = 1; i <= words.length - (n - 1); i++) {
+    const first = words.slice(0, i).join(" ").length;
+    if (first >= best) break;
+    best = Math.min(best, Math.max(first, bestLineLength(words.slice(i), n - 1)));
+  }
+  return best;
+}
+
+/**
+ * Fit the wanted word inside a fixed box, so the card never grows: one big
+ * line when it fits, otherwise two or three balanced lines at the largest
+ * size that still fits.
+ */
+function wordLayout(word: string): { size: number; lines: number } {
+  const words = word.trim().split(/\s+/);
+  let pick = { size: 0, lines: 1 };
+  for (let n = 1; n <= Math.min(3, words.length); n++) {
+    const byWidth = TEXT_W / (bestLineLength(words, n) * RYE_EM);
+    const byHeight = WORD_BOX_H / (n * 1.04);
+    const size = Math.floor(Math.min(48, byWidth, byHeight));
+    // Only take an extra line if it buys a clearly bigger word.
+    if (size > pick.size + 2) pick = { size, lines: n };
+  }
+  return { size: Math.max(16, pick.size), lines: pick.lines };
 }
 
 /**
@@ -70,17 +114,21 @@ function Ribbon() {
   );
 }
 
-export function GameCard({ card }: GameCardProps) {
+export function GameCard({ card, lastOutcome = null }: GameCardProps) {
   return (
     <div className="relative" style={{ width: CARD_W }}>
-      <AnimatePresence mode="wait">
-        {card && (
+      <AnimatePresence mode="popLayout" custom={lastOutcome} initial={false}>
+        {card && (() => {
+          const layout = wordLayout(card.word);
+          return (
           <motion.article
             key={card.id}
-            initial={{ opacity: 0, y: 24, rotate: -3, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, rotate: -1, scale: 1 }}
-            exit={{ opacity: 0, y: -24, rotate: 2, scale: 0.96 }}
-            transition={{ duration: 0.28, ease: "easeOut" }}
+            custom={lastOutcome}
+            variants={cardVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ type: "spring", stiffness: 320, damping: 26 }}
             className="relative text-center"
             style={{ width: CARD_W }}
           >
@@ -107,20 +155,26 @@ export function GameCard({ card }: GameCardProps) {
             </svg>
 
             <div className="relative px-[22px] pb-6 pt-[26px]">
-              <h2
-                className="m-0 mb-4 mt-1 font-rye uppercase leading-[1.05] text-ink [text-wrap:balance]"
-                style={{ fontSize: wordSize(card.word) }}
-              >
-                {card.word}
-              </h2>
+              <div className="mb-3.5 mt-1 flex items-center justify-center" style={{ height: WORD_BOX_H }}>
+                <h2
+                  className="m-0 font-rye uppercase leading-[1.02] text-ink [text-wrap:balance]"
+                  style={{
+                    fontSize: layout.size,
+                    whiteSpace: layout.lines === 1 ? "nowrap" : "normal",
+                  }}
+                >
+                  {card.word}
+                </h2>
+              </div>
               <Ribbon />
               <ul className="mt-0.5 font-slab text-ink">
                 {card.taboo.map((word, i) => (
                   <li
                     key={i}
-                    className={`py-1.5 text-[22px] font-bold leading-tight ${
+                    className={`truncate-line py-1.5 font-bold leading-tight ${
                       i < card.taboo.length - 1 ? "border-b-[1.2px] border-dotted border-ink/40" : ""
                     }`}
+                    style={{ fontSize: word.length > 16 ? 18 : 22 }}
                   >
                     {word}
                   </li>
@@ -128,7 +182,8 @@ export function GameCard({ card }: GameCardProps) {
               </ul>
             </div>
           </motion.article>
-        )}
+          );
+        })()}
       </AnimatePresence>
     </div>
   );

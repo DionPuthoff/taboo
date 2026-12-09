@@ -1,5 +1,15 @@
-const CACHE_NAME = "outlawed-v1";
-const APP_SHELL = ["/", "/game", "/manifest.webmanifest"];
+const CACHE_NAME = "outlawed-v2";
+const APP_SHELL = [
+  "/",
+  "/game",
+  "/manifest.webmanifest",
+  "/art/paper-home.webp",
+  "/art/paper-blank.webp",
+  "/art/ink-rider.webp",
+  "/art/ink-mesa.webp",
+  "/art/ink-cactus.webp",
+  "/art/tintype-sunset.webp",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

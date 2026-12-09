@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ReactNode } from "react";
 import { CardOutcome } from "../../lib/types";
+import { buzz } from "../../lib/haptics";
 
 interface GameButtonsProps {
   skipsRemaining: number;
@@ -10,7 +11,14 @@ interface GameButtonsProps {
   disabled?: boolean;
 }
 
-const RING = "inset 0 0 0 3px rgba(255,244,220,.55), inset 0 0 0 5px rgba(0,0,0,.18), 0 3px 3px rgba(40,20,8,.45)";
+/** Light rim, glossy top and a solid edge underneath: the medallion stands off the paper. */
+function raised(edge: string) {
+  return `inset 0 0 0 3px rgba(255,244,220,.55), inset 0 0 0 5px rgba(0,0,0,.18), inset 0 6px 10px rgba(255,255,255,.22), 0 5px 0 ${edge}, 0 9px 10px rgba(40,20,8,.4)`;
+}
+/** Same layers, pushed in: the edge disappears and the shading flips. */
+function pressed(edge: string) {
+  return `inset 0 0 0 3px rgba(255,244,220,.45), inset 0 0 0 5px rgba(0,0,0,.25), inset 0 -4px 10px rgba(255,255,255,.12), 0 1px 0 ${edge}, 0 2px 3px rgba(40,20,8,.35)`;
+}
 
 function Medallion({
   size,
@@ -18,6 +26,7 @@ function Medallion({
   caption,
   captionColor,
   face,
+  edge,
   iconColor,
   disabled,
   onClick,
@@ -28,23 +37,28 @@ function Medallion({
   caption: string;
   captionColor: string;
   face: string;
+  edge: string;
   iconColor: string;
   disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-2.5">
       <motion.button
         type="button"
-        whileTap={{ scale: disabled ? 1 : 0.9 }}
+        onPointerDown={() => !disabled && buzz(12)}
         onClick={onClick}
         disabled={disabled}
         aria-label={label}
-        className="flex items-center justify-center rounded-full border-2 border-ink-dark disabled:opacity-35"
-        style={{ width: size, height: size, background: face, boxShadow: RING, color: iconColor }}
+        initial={false}
+        style={{ width: size, height: size, background: face, color: iconColor, boxShadow: raised(edge) }}
+        whileHover={disabled ? undefined : { y: -1 }}
+        whileTap={disabled ? undefined : { y: 4, scale: 0.97, boxShadow: pressed(edge) }}
+        transition={{ type: "spring", stiffness: 700, damping: 28 }}
+        className="flex touch-manipulation items-center justify-center rounded-full border-2 border-ink-dark disabled:opacity-35"
       >
-        {children}
+        <span className="drop-shadow-[0_1px_0_rgba(0,0,0,.35)]">{children}</span>
       </motion.button>
       <span className="inked font-sc text-[13px] font-extrabold tracking-[0.12em]" style={{ color: captionColor }}>
         {caption}
@@ -64,7 +78,8 @@ export function GameButtons({ skipsRemaining, onOutcome, disabled }: GameButtons
           label="Skip"
           caption="Skip"
           captionColor="#8a5d0f"
-          face="radial-gradient(circle at 40% 35%, #f6d77c, #d6a032 60%, #94641a)"
+          face="radial-gradient(circle at 40% 30%, #fbe39a, #d6a032 58%, #94641a)"
+          edge="#6e4a10"
           iconColor="#3a2112"
           disabled={skipDisabled}
           onClick={() => onOutcome("skip")}
@@ -74,12 +89,16 @@ export function GameButtons({ skipsRemaining, onOutcome, disabled }: GameButtons
             <path d="M13 6 L19 12 L13 18" />
           </svg>
         </Medallion>
-        <span
-          className="absolute -right-1.5 top-0 flex h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] border-ink-dark bg-outlaw font-serif text-[12px] font-bold text-[#f6e6c4]"
+        <motion.span
+          key={skipsRemaining}
+          initial={{ scale: 1.5 }}
+          animate={{ scale: 1 }}
+          transition={{ type: "spring", stiffness: 500, damping: 15 }}
+          className="absolute -right-1.5 top-0 flex h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] border-ink-dark bg-outlaw font-serif text-[12px] font-bold text-[#f6e6c4] shadow-[0_2px_0_#3e0f09]"
           aria-label={`${skipsRemaining} skips left`}
         >
           {skipsRemaining}
-        </span>
+        </motion.span>
       </div>
 
       <Medallion
@@ -87,7 +106,8 @@ export function GameButtons({ skipsRemaining, onOutcome, disabled }: GameButtons
         label="Outlawed word said"
         caption="Outlawed"
         captionColor="#8a2a1c"
-        face="radial-gradient(circle at 40% 35%, #e0644b, #b0361f 60%, #741b10)"
+        face="radial-gradient(circle at 40% 30%, #ee7a60, #b0361f 58%, #741b10)"
+        edge="#4a0f08"
         iconColor="#fff3df"
         disabled={disabled}
         onClick={() => onOutcome("taboo")}
@@ -104,7 +124,8 @@ export function GameButtons({ skipsRemaining, onOutcome, disabled }: GameButtons
           label="Got it"
           caption="Got It"
           captionColor="#3f6e2f"
-          face="radial-gradient(circle at 40% 35%, #92c96f, #4f8a35 60%, #2a5320)"
+          face="radial-gradient(circle at 40% 30%, #a8d985, #4f8a35 58%, #2a5320)"
+          edge="#1c3a14"
           iconColor="#fff3df"
           disabled={disabled}
           onClick={() => onOutcome("correct")}

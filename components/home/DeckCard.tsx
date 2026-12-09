@@ -1,6 +1,8 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { CheckBadge } from "../frontier/Ink";
+import { buzz } from "../../lib/haptics";
 import { DeckMeta } from "../../lib/types";
 
 interface DeckCardProps {
@@ -18,21 +20,27 @@ export function DeckCard({ deck, selected, onToggle, gold = false }: DeckCardPro
         background: "linear-gradient(140deg, #f8dc86, #dca541 55%, #b07a22)",
         border: selected ? "3px solid #fff3d6" : "2px solid #7a520f",
         boxShadow: selected
-          ? "0 0 18px rgba(242,190,80,.6), 0 4px 8px rgba(40,20,8,.35)"
-          : "0 3px 6px rgba(40,20,8,.3)",
+          ? "0 0 18px rgba(242,190,80,.6), 0 4px 0 #7a520f, 0 7px 10px rgba(40,20,8,.35), inset 0 1px 0 rgba(255,255,255,.55)"
+          : "0 3px 0 #7a520f, 0 5px 7px rgba(40,20,8,.3), inset 0 1px 0 rgba(255,255,255,.45)",
       }
     : {
         background: "radial-gradient(ellipse at 50% 40%, #fdf6e3, #f3e2bd 70%, #e2c690)",
         border: selected ? "3px solid #a83526" : "2px solid #6b4423",
-        boxShadow: selected ? "0 4px 8px rgba(40,20,8,.35)" : "0 3px 6px rgba(40,20,8,.25)",
+        boxShadow: selected
+          ? "0 4px 0 #7a2418, 0 7px 10px rgba(40,20,8,.35), inset 0 1px 0 rgba(255,255,255,.8)"
+          : "0 3px 0 #8a6436, 0 5px 7px rgba(40,20,8,.25), inset 0 1px 0 rgba(255,255,255,.8)",
       };
 
   return (
-    <button
+    <motion.button
       type="button"
       onClick={() => onToggle(deck.id)}
+      onPointerDown={() => buzz()}
       aria-pressed={selected}
-      className={`relative min-h-[108px] rounded-[9px] px-3.5 pb-3.5 pt-3 text-left transition active:scale-[0.97] ${
+      animate={{ y: selected ? -2 : 0 }}
+      whileTap={{ y: 2, scale: 0.985, boxShadow: "0 1px 0 rgba(58,33,18,.6), 0 2px 3px rgba(40,20,8,.25)" }}
+      transition={{ type: "spring", stiffness: 600, damping: 30 }}
+      className={`relative min-h-[108px] touch-manipulation rounded-[9px] px-3.5 pb-3.5 pt-3 text-left transition-opacity ${
         selected ? "" : "opacity-[0.62]"
       } ${gold ? "text-[#2a170b]" : "text-ink"}`}
       style={surface}
@@ -55,6 +63,6 @@ export function DeckCard({ deck, selected, onToggle, gold = false }: DeckCardPro
       >
         {deck.description}
       </span>
-    </button>
+    </motion.button>
   );
 }

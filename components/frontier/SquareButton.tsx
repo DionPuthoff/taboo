@@ -1,5 +1,7 @@
 "use client";
 
+import { buzz } from "../../lib/haptics";
+
 type Icon = "back" | "home";
 
 const ICONS: Record<Icon, string> = {
@@ -7,7 +9,9 @@ const ICONS: Record<Icon, string> = {
   home: "M13 22 L22 14 L31 22 M15 21 V31 H29 V21",
 };
 
-/** Small dark sign button used for Back and Home. */
+const SHAPE = "M7 0 H37 A7 7 0 0 0 44 7 V37 A7 7 0 0 0 37 44 H7 A7 7 0 0 0 0 37 V7 A7 7 0 0 0 7 0 Z";
+
+/** Small dark sign button used for Back and Home; it sits proud of the paper and presses in. */
 export function SquareButton({
   icon,
   label,
@@ -23,31 +27,31 @@ export function SquareButton({
     <button
       type="button"
       onClick={onClick}
+      onPointerDown={() => buzz()}
       aria-label={label}
-      className={`absolute h-11 w-11 transition-transform active:scale-95 ${className}`}
-      style={{ filter: "drop-shadow(0 2px 2px rgba(40,20,8,.35))" }}
+      className={`group absolute h-12 w-11 touch-manipulation ${className}`}
+      style={{ filter: "drop-shadow(0 4px 4px rgba(40,20,8,.35))" }}
     >
-      <svg width={44} height={44} viewBox="0 0 44 44" aria-hidden>
+      <svg width={44} height={48} viewBox="0 0 44 48" aria-hidden className="absolute inset-0 overflow-visible">
         <defs>
           <linearGradient id={`sq-${icon}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#55331d" />
+            <stop offset="0%" stopColor="#5e3a21" />
             <stop offset="100%" stopColor="#2e1a0d" />
           </linearGradient>
         </defs>
-        <path
-          d="M7 0 H37 A7 7 0 0 0 44 7 V37 A7 7 0 0 0 37 44 H7 A7 7 0 0 0 0 37 V7 A7 7 0 0 0 7 0 Z"
-          fill={`url(#sq-${icon})`}
-          stroke="#1c0f06"
-          strokeWidth={2}
-        />
-        <path
-          d={ICONS[icon]}
-          fill="none"
-          stroke="#f0dcb2"
-          strokeWidth={icon === "back" ? 2.6 : 2.2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <path d={SHAPE} transform="translate(0 4)" fill="#1a0d05" />
+        <g className="transition-transform duration-75 ease-out group-active:translate-y-[3px]">
+          <path d={SHAPE} fill={`url(#sq-${icon})`} stroke="#1c0f06" strokeWidth={2} />
+          <path d="M8 3 H36" stroke="rgba(255,230,190,.25)" strokeWidth={1.5} strokeLinecap="round" />
+          <path
+            d={ICONS[icon]}
+            fill="none"
+            stroke="#f0dcb2"
+            strokeWidth={icon === "back" ? 2.6 : 2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
       </svg>
     </button>
   );

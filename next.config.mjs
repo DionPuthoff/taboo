@@ -4,6 +4,12 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Sheets and drawings rarely change: let phones keep them for a year.
+        // Give a changed image a new file name so players pick it up.
+        source: "/art/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         source: "/sw.js",
         headers: [
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },

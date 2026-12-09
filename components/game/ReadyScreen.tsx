@@ -31,11 +31,12 @@ export function ReadyScreen({ settings, activeTeam, currentRound, teamScores, on
 
         <div className="relative mt-3 h-[210px] w-[272px]">
           <Image
-            src="/art/tintype-sunset.png"
+            src="/art/tintype-sunset.webp"
             alt="A rider on a ridge at sunset"
             width={528}
             height={408}
             priority
+            unoptimized
             className="inked absolute inset-0 h-[210px] w-[272px]"
           />
           <svg width={272} height={210} viewBox="0 0 272 210" aria-hidden className="inked absolute inset-0">

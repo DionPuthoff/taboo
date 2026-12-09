@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Alegreya, Alegreya_SC, Rye, Zilla_Slab } from "next/font/google";
 import "./globals.css";
+import { STAGE_SCALE_SCRIPT } from "../components/frontier/Stage";
 
 const rye = Rye({
   subsets: ["latin"],
@@ -11,7 +12,7 @@ const rye = Rye({
 
 const alegreyaSc = Alegreya_SC({
   subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: "800",
   variable: "--font-sc",
   display: "swap",
 });
@@ -26,7 +27,7 @@ const alegreya = Alegreya({
 
 const zillaSlab = Zilla_Slab({
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: "700",
   variable: "--font-slab",
   display: "swap",
 });
@@ -63,7 +64,12 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${rye.variable} ${alegreyaSc.variable} ${alegreya.variable} ${zillaSlab.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: STAGE_SCALE_SCRIPT }} />
+        <link rel="preload" as="image" href="/art/paper-blank.webp" type="image/webp" />
+      </head>
       <body className="min-h-screen overflow-hidden bg-table font-serif text-ink antialiased">
         {children}
         <ServiceWorkerRegister />

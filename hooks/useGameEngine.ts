@@ -28,6 +28,10 @@ export interface UseGameEngine {
   currentCard: Card | null;
   isLastRound: boolean;
   startTurn: () => void;
+  /** Stop the clock (e.g. while a dialog is open) without ending the turn. */
+  pauseTurn: () => void;
+  /** Restart the clock from where it was paused. */
+  resumeTurn: () => void;
   handleOutcome: (outcome: CardOutcome) => void;
   continueAfterRound: () => void;
   restart: (settings: GameSettings) => void;
@@ -93,14 +97,7 @@ export function useGameEngine(initialSettings: GameSettings): UseGameEngine {
     });
   }, [clearTimer]);
 
-  const startTurn = useCallback(() => {
-    turnLogRef.current = [];
-    setSecondsLeft(state.settings.roundSeconds);
-    setState((prev) => ({
-      ...prev,
-      phase: "playing",
-      skipsRemaining: prev.settings.freeSkips,
-    }));
+  const runTimer = useCallback(() => {
     clearTimer();
     intervalRef.current = setInterval(() => {
       setSecondsLeft((s) => {
@@ -112,7 +109,26 @@ export function useGameEngine(initialSettings: GameSettings): UseGameEngine {
         return s - 1;
       });
     }, 1000);
-  }, [clearTimer, endTurn, state.settings.roundSeconds]);
+  }, [clearTimer, endTurn]);
+
+  const startTurn = useCallback(() => {
+    turnLogRef.current = [];
+    setSecondsLeft(state.settings.roundSeconds);
+    setState((prev) => ({
+      ...prev,
+      phase: "playing",
+      skipsRemaining: prev.settings.freeSkips,
+    }));
+    runTimer();
+  }, [runTimer, state.settings.roundSeconds]);
+
+  const pauseTurn = useCallback(() => {
+    clearTimer();
+  }, [clearTimer]);
+
+  const resumeTurn = useCallback(() => {
+    if (state.phase === "playing" && !intervalRef.current) runTimer();
+  }, [runTimer, state.phase]);
 
   const advanceCard = useCallback((prev: GameState): GameState => {
     let nextCursor = prev.cursor + 1;
@@ -172,6 +188,8 @@ export function useGameEngine(initialSettings: GameSettings): UseGameEngine {
     currentCard,
     isLastRound,
     startTurn,
+    pauseTurn,
+    resumeTurn,
     handleOutcome,
     continueAfterRound,
     restart,

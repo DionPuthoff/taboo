@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useGameEngine } from "../../hooks/useGameEngine";
 import { readPendingGame, loadSettings } from "../../lib/storage";
-import { GameSettings } from "../../lib/types";
-import { Stage, InkArt } from "../../components/frontier/Stage";
+import { CardOutcome, GameSettings } from "../../lib/types";
+import { Stage, InkArt, preloadArt } from "../../components/frontier/Stage";
 import { SignShape } from "../../components/frontier/NotchButton";
 import { SquareButton } from "../../components/frontier/SquareButton";
 import { StarDivider } from "../../components/frontier/Ink";
@@ -15,6 +15,7 @@ import { GameButtons } from "../../components/game/GameButtons";
 import { RoundSummary } from "../../components/game/RoundSummary";
 import { WinnerScreen } from "../../components/game/WinnerScreen";
 import { ReadyScreen, TEAM_INK } from "../../components/game/ReadyScreen";
+import { LeaveGameDialog } from "../../components/game/LeaveGameDialog";
 
 export default function GamePage() {
   const router = useRouter();
@@ -31,9 +32,10 @@ export default function GamePage() {
     // effect" guideline rather than a value that could be derived during render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSettings(pending);
+    preloadArt();
   }, [router]);
 
-  if (!settings) return <div className="fixed inset-0 bg-table" />;
+  if (!settings) return <Stage />;
 
   return <GameRunner settings={settings} />;
 }
@@ -41,7 +43,31 @@ export default function GamePage() {
 function GameRunner({ settings }: { settings: GameSettings }) {
   const router = useRouter();
   const engine = useGameEngine(settings);
-  const { state, secondsLeft, currentCard, startTurn, handleOutcome, continueAfterRound, restart } = engine;
+  const { state, secondsLeft, currentCard, startTurn, pauseTurn, resumeTurn, handleOutcome, continueAfterRound, restart } =
+    engine;
+  const [lastOutcome, setLastOutcome] = useState<CardOutcome | null>(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+
+  const play = useCallback(
+    (outcome: CardOutcome) => {
+      setLastOutcome(outcome);
+      handleOutcome(outcome);
+    },
+    [handleOutcome],
+  );
+
+  const askToLeave = () => {
+    pauseTurn();
+    setConfirmLeave(true);
+  };
+  const keepPlaying = useCallback(() => {
+    setConfirmLeave(false);
+    resumeTurn();
+  }, [resumeTurn]);
+  const endGame = () => {
+    setConfirmLeave(false);
+    router.push("/");
+  };
 
   const teamName = state.activeTeam === 0 ? state.settings.team1Name : state.settings.team2Name;
   const nextTeamName = state.activeTeam === 0 ? state.settings.team2Name : state.settings.team1Name;
@@ -87,7 +113,7 @@ function GameRunner({ settings }: { settings: GameSettings }) {
     <Stage>
       <InkArt name="mesa" width={280} bottom={30} />
 
-      <SquareButton icon="home" label="Home" onClick={() => router.push("/")} className="left-[34px] top-[44px]" />
+      <SquareButton icon="home" label="Home" onClick={askToLeave} className="left-[34px] top-[44px]" />
       <p className="inked absolute left-[90px] right-[104px] top-[58px] m-0 text-center font-sc text-[13px] font-extrabold tracking-[0.1em]">
         ROUND {state.currentRound} OF {state.settings.totalRounds}
       </p>
@@ -101,11 +127,11 @@ function GameRunner({ settings }: { settings: GameSettings }) {
       </div>
 
       <div className="absolute inset-x-0 top-[152px] flex h-[388px] items-center justify-center">
-        <GameCard card={currentCard} />
+        <GameCard card={currentCard} lastOutcome={lastOutcome} />
       </div>
 
       <div className="absolute inset-x-0 top-[548px]">
-        <GameButtons skipsRemaining={state.skipsRemaining} onOutcome={handleOutcome} disabled={!currentCard} />
+        <GameButtons skipsRemaining={state.skipsRemaining} onOutcome={play} disabled={!currentCard || confirmLeave} />
       </div>
 
       <div className="absolute inset-x-0 top-[664px] text-center">
@@ -118,6 +144,8 @@ function GameRunner({ settings }: { settings: GameSettings }) {
           {teamName}
         </p>
       </div>
+
+      <LeaveGameDialog open={confirmLeave} onKeepPlaying={keepPlaying} onEndGame={endGame} />
     </Stage>
   );
 }
