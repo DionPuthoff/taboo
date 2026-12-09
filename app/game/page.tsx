@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useGameEngine } from "../../hooks/useGameEngine";
 import { readPendingGame, loadSettings } from "../../lib/storage";
 import { CardOutcome, GameSettings } from "../../lib/types";
-import { Stage, InkArt, preloadArt } from "../../components/frontier/Stage";
+import { Stage, preloadArt } from "../../components/frontier/Stage";
 import { SignShape } from "../../components/frontier/NotchButton";
 import { SquareButton } from "../../components/frontier/SquareButton";
 import { StarDivider } from "../../components/frontier/Ink";
@@ -111,7 +111,6 @@ function GameRunner({ settings }: { settings: GameSettings }) {
 
   return (
     <Stage>
-      <InkArt name="mesa" width={260} bottom={26} />
 
       <SquareButton icon="home" label="Home" onClick={askToLeave} className="left-[34px] top-[44px]" />
       <p className="inked absolute left-[90px] right-[104px] top-[58px] m-0 text-center font-sc text-[13px] font-extrabold tracking-[0.1em]">
@@ -130,11 +129,11 @@ function GameRunner({ settings }: { settings: GameSettings }) {
         <GameCard card={currentCard} lastOutcome={lastOutcome} />
       </div>
 
-      <div className="absolute inset-x-0 top-[542px]">
+      <div className="absolute inset-x-0 top-[600px]">
         <GameButtons skipsRemaining={state.skipsRemaining} onOutcome={play} disabled={!currentCard || confirmLeave} />
       </div>
 
-      <div className="absolute inset-x-0 top-[672px] text-center">
+      <div className="absolute inset-x-0 top-[728px] text-center">
         <StarDivider />
         <p className="inked m-0 mt-1.5 font-sc text-[11px] font-extrabold tracking-[0.2em]">NOW GUESSING</p>
         <p

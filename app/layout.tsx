@@ -69,7 +69,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: STAGE_SCALE_SCRIPT }} />
         {/* Fetch every sheet and drawing up front so no screen waits on its art. */}
-        {["paper-blank", "ink-mesa", "ink-cactus", "ink-rider", "tintype-sunset"].map((name) => (
+        {["paper-blank", "ink-mesa", "ink-rider", "tintype-sunset"].map((name) => (
           <link key={name} rel="preload" as="image" href={`/art/${name}.webp`} type="image/webp" />
         ))}
       </head>

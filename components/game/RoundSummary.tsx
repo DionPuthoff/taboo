@@ -1,10 +1,11 @@
 "use client";
 
-import { Stage, InkArt } from "../frontier/Stage";
+import { Stage } from "../frontier/Stage";
 import { NotchButton, SignShape } from "../frontier/NotchButton";
 import { InkRule, StarDivider } from "../frontier/Ink";
 import { CardOutcome, GameSettings, RoundRecord } from "../../lib/types";
 import { TEAM_INK } from "./ReadyScreen";
+import { TrailMap } from "./TrailMap";
 
 interface RoundSummaryProps {
   record: RoundRecord;
@@ -54,7 +55,9 @@ export function RoundSummary({ record, settings, teamScores, onContinue, nextTea
 
   return (
     <Stage>
-      <InkArt name="cactus" width={280} bottom={30} />
+      <div className="absolute inset-x-0 bottom-[60px]">
+        <TrailMap totalRounds={settings.totalRounds} round={record.round} roundDone={record.team === 1} />
+      </div>
 
       <svg width={330} height={72} viewBox="0 0 330 72" aria-hidden className="inked absolute left-[30px] top-10">
         <path id="round-arc" d="M4 66 Q165 26 326 66" fill="none" />

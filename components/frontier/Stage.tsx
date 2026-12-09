@@ -12,7 +12,6 @@ export const ART_URLS = [
   "/art/paper-blank.webp",
   "/art/ink-rider.webp",
   "/art/ink-mesa.webp",
-  "/art/ink-cactus.webp",
   "/art/tintype-sunset.webp",
 ];
 
@@ -104,7 +103,6 @@ export function Stage({ paper = "blank", children }: StageProps) {
 const ART = {
   rider: { src: "/art/ink-rider.webp", w: 708, h: 492, alt: "A cowboy riding past the mesas" },
   mesa: { src: "/art/ink-mesa.webp", w: 666, h: 216, alt: "" },
-  cactus: { src: "/art/ink-cactus.webp", w: 723, h: 342, alt: "" },
 } as const;
 
 /** An engraved landscape strip printed along the bottom of the sheet. */

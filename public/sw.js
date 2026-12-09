@@ -1,4 +1,4 @@
-const CACHE_NAME = "outlawed-v2";
+const CACHE_NAME = "outlawed-v3";
 const APP_SHELL = [
   "/",
   "/game",
@@ -7,7 +7,6 @@ const APP_SHELL = [
   "/art/paper-blank.webp",
   "/art/ink-rider.webp",
   "/art/ink-mesa.webp",
-  "/art/ink-cactus.webp",
   "/art/tintype-sunset.webp",
 ];
 
