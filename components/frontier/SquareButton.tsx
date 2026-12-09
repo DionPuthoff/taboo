@@ -27,20 +27,20 @@ export function SquareButton({
     <button
       type="button"
       onClick={onClick}
-      onPointerDown={() => buzz()}
+      onPointerDown={() => buzz(14)}
       aria-label={label}
-      className={`group absolute h-12 w-11 touch-manipulation ${className}`}
+      className={`group absolute h-[50px] w-11 touch-manipulation ${className}`}
       style={{ filter: "drop-shadow(0 4px 4px rgba(40,20,8,.35))" }}
     >
-      <svg width={44} height={48} viewBox="0 0 44 48" aria-hidden className="absolute inset-0 overflow-visible">
+      <svg width={44} height={50} viewBox="0 0 44 50" aria-hidden className="absolute inset-0 overflow-visible">
         <defs>
           <linearGradient id={`sq-${icon}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#5e3a21" />
             <stop offset="100%" stopColor="#2e1a0d" />
           </linearGradient>
         </defs>
-        <path d={SHAPE} transform="translate(0 4)" fill="#1a0d05" />
-        <g className="transition-transform duration-75 ease-out group-active:translate-y-[3px]">
+        <path d={SHAPE} transform="translate(0 6)" fill="#140a03" />
+        <g className="transition-transform duration-150 [transition-timing-function:cubic-bezier(.3,1.6,.5,1)] group-active:translate-y-[5px] group-active:duration-75 group-active:ease-out">
           <path d={SHAPE} fill={`url(#sq-${icon})`} stroke="#1c0f06" strokeWidth={2} />
           <path d="M8 3 H36" stroke="rgba(255,230,190,.25)" strokeWidth={1.5} strokeLinecap="round" />
           <path

@@ -89,6 +89,7 @@ export function Stage({ paper = "blank", children }: StageProps) {
               height={2172}
               priority
               unoptimized
+              decoding="sync"
               className="pointer-events-none absolute top-0 h-[844px] w-[415px] max-w-none select-none"
               style={{ left: -12.5 }}
             />
@@ -117,6 +118,8 @@ export function InkArt({ name, width = 290, bottom = 30 }: { name: keyof typeof 
       width={art.w}
       height={art.h}
       unoptimized
+      priority
+      decoding="sync"
       className="inked pointer-events-none absolute select-none"
       style={{ left: (STAGE_W - width) / 2, bottom, width, height }}
     />

@@ -37,6 +37,7 @@ export function ReadyScreen({ settings, activeTeam, currentRound, teamScores, on
             height={408}
             priority
             unoptimized
+            decoding="sync"
             className="inked absolute inset-0 h-[210px] w-[272px]"
           />
           <svg width={272} height={210} viewBox="0 0 272 210" aria-hidden className="inked absolute inset-0">
@@ -49,7 +50,7 @@ export function ReadyScreen({ settings, activeTeam, currentRound, teamScores, on
             transition={{ type: "spring", stiffness: 200, damping: 14, delay: 0.15 }}
             className="absolute -bottom-10 left-1/2 -ml-[41px]"
           >
-            <InkStar size={82} label={initials(teamName)} />
+            <InkStar size={82} label={initials(teamName)} fontSize={30} />
           </motion.div>
         </div>
 

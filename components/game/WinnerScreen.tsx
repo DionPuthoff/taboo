@@ -35,7 +35,7 @@ export function WinnerScreen({ teamStats, onPlayAgain }: WinnerScreenProps) {
       >
         <InkRule className="text-[15px]">{isTie ? "It's a Standoff" : "The Winner"}</InkRule>
         <div className="mt-3.5">
-          <InkStar size={96} label={isTie ? "★" : initials(winner.name)} fontSize={isTie ? 30 : 26} />
+          <InkStar size={96} label={isTie ? "★" : initials(winner.name)} fontSize={isTie ? 30 : 34} />
         </div>
         <h1
           className="inked mt-3.5 line-clamp-2 max-w-[310px] font-rye uppercase leading-[1.05]"

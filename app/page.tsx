@@ -262,11 +262,11 @@ function DecksView({
         tabIndex={-1}
         className="absolute right-[70px] top-[106px] h-7 w-7 rounded-full opacity-0"
       />
-      <p className="inked absolute inset-x-0 top-[138px] m-0 text-center text-[16px] italic">
+      <p className="inked absolute inset-x-0 top-[134px] m-0 text-center text-[21px] italic leading-tight">
         {count} {count === 1 ? "deck" : "decks"} selected · {count * 50} cards
       </p>
 
-      <div className="fade-y no-scrollbar absolute bottom-[112px] left-[30px] right-[30px] top-[168px] overflow-y-auto px-1.5 pb-4 pt-3.5">
+      <div className="fade-y no-scrollbar absolute bottom-[112px] left-[30px] right-[30px] top-[172px] touch-pan-y overflow-y-auto overflow-x-hidden overscroll-contain px-1.5 pb-4 pt-3.5">
         <DeckGrid selectedDecks={settings.selectedDecks} onToggle={onToggle} goldUnlocked={goldUnlocked} />
       </div>
 

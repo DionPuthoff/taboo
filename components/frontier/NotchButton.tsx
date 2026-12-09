@@ -78,7 +78,7 @@ interface NotchButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /** How far the sign stands off the paper, and how far it sinks when pressed. */
-const LIFT = 4;
+const LIFT = 6;
 
 export function NotchButton({
   width,
@@ -102,24 +102,24 @@ export function NotchButton({
       style={{
         width,
         height: height + LIFT,
-        filter: dark ? "drop-shadow(0 6px 6px rgba(40,20,8,.35))" : undefined,
+        filter: dark ? "drop-shadow(0 8px 7px rgba(40,20,8,.4))" : undefined,
         ...style,
       }}
       onPointerDown={(e) => {
-        buzz();
+        buzz(14);
         onPointerDown?.(e);
       }}
       {...props}
     >
       {/* The sign's edge, showing beneath the face. */}
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="absolute left-0" style={{ top: LIFT }}>
-        <path d={notchPath(width, height, 10)} fill={dark ? "#1a0d05" : "rgba(58,33,18,.38)"} />
+        <path d={notchPath(width, height, 10)} fill={dark ? "#140a03" : "rgba(58,33,18,.45)"} />
       </svg>
       <span
         className="absolute inset-x-0 top-0 block transition-[transform,filter] duration-75 ease-out group-hover:brightness-110 group-active:brightness-95"
         style={{ height }}
       >
-        <span className="absolute inset-0 block transition-transform duration-75 ease-out group-active:translate-y-[3px]">
+        <span className="absolute inset-0 block transition-transform duration-150 [transition-timing-function:cubic-bezier(.3,1.6,.5,1)] group-active:translate-y-[5px] group-active:duration-75 group-active:ease-out">
           <SignShape width={width} height={height} variant={variant} />
           <span
             className={`relative flex h-full items-center justify-center gap-2 px-5 font-sc font-extrabold ${

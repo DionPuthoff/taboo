@@ -17,10 +17,10 @@ function Coin({ symbol, label, disabled, onClick }: { symbol: string; label: str
     <button
       type="button"
       onClick={onClick}
-      onPointerDown={() => buzz()}
+      onPointerDown={() => buzz(12)}
       disabled={disabled}
       aria-label={label}
-      className="flex h-8 w-8 touch-manipulation items-center justify-center rounded-full border-[1.5px] border-ink-dark font-serif text-[19px] font-bold leading-none text-paper-cream shadow-[0_3px_0_#1a0d05,0_5px_6px_rgba(40,20,8,.35),inset_0_0_0_2px_rgba(240,220,178,.25),inset_0_2px_0_rgba(255,230,190,.25)] transition duration-75 active:translate-y-[2px] active:shadow-[0_1px_0_#1a0d05,0_2px_3px_rgba(40,20,8,.3),inset_0_0_0_2px_rgba(240,220,178,.25),inset_0_2px_3px_rgba(0,0,0,.35)] disabled:opacity-35"
+      className="flex h-8 w-8 touch-manipulation items-center justify-center rounded-full border-[1.5px] border-ink-dark font-serif text-[19px] font-bold leading-none text-paper-cream shadow-[0_4px_0_#140a03,0_7px_7px_rgba(40,20,8,.4),inset_0_0_0_2px_rgba(240,220,178,.25),inset_0_2px_0_rgba(255,230,190,.3)] transition duration-150 [transition-timing-function:cubic-bezier(.3,1.6,.5,1)] active:translate-y-[4px] active:shadow-[0_0_0_#140a03,0_1px_2px_rgba(40,20,8,.3),inset_0_0_0_2px_rgba(240,220,178,.25),inset_0_3px_4px_rgba(0,0,0,.45)] active:duration-75 disabled:opacity-35"
       style={{ background: "radial-gradient(circle at 40% 30%, #7a4c2c, #3a2112 70%)" }}
     >
       {symbol}
