@@ -125,7 +125,7 @@ function GameRunner({ settings }: { settings: GameSettings }) {
         <ScoreTag name={state.settings.team2Name} score={state.teamScores[1]} team={1} active={state.activeTeam === 1} />
       </div>
 
-      <div className="absolute inset-x-0 top-[152px] flex h-[388px] items-center justify-center">
+      <div className="absolute inset-x-0 top-[172px] flex h-[388px] items-center justify-center">
         <GameCard card={currentCard} lastOutcome={lastOutcome} />
       </div>
 
