@@ -22,7 +22,7 @@ import {
 import { GameSettings } from "../lib/types";
 import { playSound, preloadSounds, setSoundEnabled } from "../lib/sound";
 
-type View = "menu" | "rules" | "decks";
+type View = "menu" | "howto" | "decks" | "setup";
 
 const fade = {
   initial: { opacity: 0 },
@@ -84,8 +84,8 @@ export default function HomePage() {
   const canStart = hasDecks && hasNames;
 
   const handleStart = () => {
-    if (!hasNames) return setView("rules");
     if (!hasDecks) return setView("decks");
+    if (!hasNames) return;
     playSound("start");
     stashPendingGame(settings);
     router.push("/game");
@@ -105,15 +105,25 @@ export default function HomePage() {
           <MenuView
             soundOn={settings.soundEnabled}
             onToggleSound={toggleSound}
-            onPlay={handleStart}
-            onDecks={() => setView("decks")}
-            onRules={() => setView("rules")}
+            onPlay={() => setView("decks")}
+            onRules={() => setView("howto")}
           />
         </motion.div>
       )}
-      {view === "rules" && (
-        <motion.div key="rules" {...fade}>
-          <RulesView settings={settings} update={update} onBack={() => setView("menu")} />
+      {view === "howto" && (
+        <motion.div key="howto" {...fade}>
+          <HowToView onBack={() => setView("menu")} />
+        </motion.div>
+      )}
+      {view === "setup" && (
+        <motion.div key="setup" {...fade}>
+          <SetupView
+            settings={settings}
+            update={update}
+            canStart={canStart}
+            onStart={handleStart}
+            onBack={() => setView("decks")}
+          />
         </motion.div>
       )}
       {view === "decks" && (
@@ -122,11 +132,9 @@ export default function HomePage() {
             settings={settings}
             goldUnlocked={goldUnlocked}
             showGoldToast={showGoldToast}
-            canStart={canStart}
-            hasNames={hasNames}
             onToggle={toggleDeck}
             onSecret={handleSecretUnlock}
-            onStart={handleStart}
+            onNext={() => setView("setup")}
             onBack={() => setView("menu")}
           />
         </motion.div>
@@ -139,13 +147,11 @@ function MenuView({
   soundOn,
   onToggleSound,
   onPlay,
-  onDecks,
   onRules,
 }: {
   soundOn: boolean;
   onToggleSound: () => void;
   onPlay: () => void;
-  onDecks: () => void;
   onRules: () => void;
 }) {
   return (
@@ -176,10 +182,7 @@ function MenuView({
         <NotchButton width={300} height={70} onClick={onPlay}>
           <span className="text-[36px] tracking-[0.08em]">PLAY</span>
         </NotchButton>
-        <NotchButton width={280} height={52} variant="line" onClick={onDecks}>
-          <span className="text-[20px] tracking-[0.12em]">PICK DECKS</span>
-        </NotchButton>
-        <NotchButton width={280} height={52} variant="line" onClick={onRules} className="-mt-1.5">
+        <NotchButton width={280} height={52} variant="line" onClick={onRules}>
           <span className="text-[20px] tracking-[0.12em]">HOUSE RULES</span>
         </NotchButton>
       </div>
@@ -187,21 +190,73 @@ function MenuView({
   );
 }
 
-function RulesView({
+function HowToView({ onBack }: { onBack: () => void }) {
+  const scoring: [string, string, string][] = [
+    ["#3f6e2f", "Got It", "+1 point"],
+    ["#8a2a1c", "Outlawed", "−1 point (optional)"],
+    ["#a8741f", "Skip", "no points; a few per turn"],
+  ];
+  return (
+    <Stage>
+      <InkArt name="mesa" width={290} bottom={34} />
+      <SquareButton icon="back" label="Back" onClick={onBack} className="left-[34px] top-[44px]" />
+      <div className="absolute left-[84px] right-[84px] top-[50px] text-center">
+        <h1 className="inked m-0 font-rye text-[32px] leading-[1.05]">HOUSE RULES</h1>
+        <Swash className="mt-1" />
+      </div>
+
+      <div className="inked absolute left-10 right-10 top-[140px] text-[17px] leading-snug">
+        <InkRule className="text-[15px]">The Game</InkRule>
+        <p className="m-0 mt-2">
+          Two posses take turns. One player describes the <b>wanted word</b> on the card while their posse shouts
+          guesses before the clock runs out.
+        </p>
+
+        <InkRule className="mt-5 text-[15px]">Outlawed Words</InkRule>
+        <p className="m-0 mt-2">
+          Under the wanted word are the <b>outlawed words</b>. Say one of them, or any part of the wanted word, and
+          you&apos;re caught: tap Outlawed.
+        </p>
+
+        <InkRule className="mt-5 text-[15px]">Scoring</InkRule>
+        <ul className="m-0 mt-2.5 list-none space-y-1.5 p-0">
+          {scoring.map(([color, label, text]) => (
+            <li key={label} className="flex items-baseline gap-2.5">
+              <span className="h-3 w-3 shrink-0 translate-y-[1px] rounded-full" style={{ background: color }} />
+              <span>
+                <b className="font-sc font-extrabold" style={{ color }}>{label}</b> {text}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <InkRule className="mt-5 text-[15px]">Rounds</InkRule>
+        <p className="m-0 mt-2">
+          Each round, both posses get one turn. After the last round, the posse with the most points wins.
+        </p>
+      </div>
+    </Stage>
+  );
+}
+
+function SetupView({
   settings,
   update,
+  canStart,
+  onStart,
   onBack,
 }: {
   settings: GameSettings;
   update: <K extends keyof GameSettings>(key: K, value: GameSettings[K]) => void;
+  canStart: boolean;
+  onStart: () => void;
   onBack: () => void;
 }) {
   return (
     <Stage>
-      <InkArt name="rider" width={290} bottom={32} />
       <SquareButton icon="back" label="Back" onClick={onBack} className="left-[34px] top-[44px]" />
       <div className="absolute left-[84px] right-[84px] top-[50px] text-center">
-        <h1 className="inked m-0 font-rye text-[32px] leading-[1.05]">HOUSE RULES</h1>
+        <h1 className="inked m-0 font-rye text-[28px] leading-[1.05]">TEAMS &amp; RULES</h1>
         <Swash className="mt-1" />
       </div>
 
@@ -253,6 +308,14 @@ function RulesView({
           <RuleSelector tabooPenalty={settings.tabooPenalty} onChangePenalty={(v) => update("tabooPenalty", v)} />
         </div>
       </div>
+
+      <div className="absolute inset-x-0 bottom-[38px]">
+        <NotchButton width={300} height={60} onClick={onStart} disabled={!canStart}>
+          <span className={canStart ? "text-[24px] tracking-[0.1em]" : "text-[18px] tracking-[0.08em]"}>
+            {canStart ? "SADDLE UP" : "NAME BOTH POSSES"}
+          </span>
+        </NotchButton>
+      </div>
     </Stage>
   );
 }
@@ -261,25 +324,21 @@ function DecksView({
   settings,
   goldUnlocked,
   showGoldToast,
-  canStart,
-  hasNames,
   onToggle,
   onSecret,
-  onStart,
+  onNext,
   onBack,
 }: {
   settings: GameSettings;
   goldUnlocked: boolean;
   showGoldToast: boolean;
-  canStart: boolean;
-  hasNames: boolean;
   onToggle: (id: string) => void;
   onSecret: () => void;
-  onStart: () => void;
+  onNext: () => void;
   onBack: () => void;
 }) {
   const count = settings.selectedDecks.length;
-  const startLabel = canStart ? "SADDLE UP" : !hasNames ? "NAME BOTH POSSES" : "PICK A DECK";
+  const canNext = count > 0;
 
   return (
     <Stage>
@@ -307,8 +366,10 @@ function DecksView({
       </div>
 
       <div className="absolute inset-x-0 bottom-[38px]">
-        <NotchButton width={300} height={60} onClick={onStart} disabled={!canStart}>
-          <span className={canStart ? "text-[24px] tracking-[0.1em]" : "text-[18px] tracking-[0.08em]"}>{startLabel}</span>
+        <NotchButton width={300} height={60} onClick={onNext} disabled={!canNext}>
+          <span className={canNext ? "text-[24px] tracking-[0.1em]" : "text-[18px] tracking-[0.08em]"}>
+            {canNext ? "NEXT: TEAMS" : "PICK A DECK"}
+          </span>
         </NotchButton>
       </div>
 

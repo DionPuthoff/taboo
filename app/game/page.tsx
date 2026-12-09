@@ -16,7 +16,7 @@ import { RoundSummary } from "../../components/game/RoundSummary";
 import { WinnerScreen } from "../../components/game/WinnerScreen";
 import { ReadyScreen } from "../../components/game/ReadyScreen";
 import { TEAM_INK } from "../../components/game/TeamTintype";
-import { LeaveGameDialog } from "../../components/game/LeaveGameDialog";
+import { PauseDialog } from "../../components/game/PauseDialog";
 import { playSound, preloadSounds, setSoundEnabled, stopSound, SoundName } from "../../lib/sound";
 
 const OUTCOME_SOUND: Record<CardOutcome, SoundName> = { correct: "correct", skip: "skip", taboo: "outlawed" };
@@ -146,7 +146,7 @@ function GameRunner({ settings }: { settings: GameSettings }) {
   return (
     <Stage>
 
-      <SquareButton icon="home" label="Home" onClick={askToLeave} className="left-[34px] top-[44px]" />
+      <SquareButton icon="pause" label="Pause" onClick={askToLeave} className="left-[34px] top-[44px]" />
       <p className="inked absolute left-[90px] right-[104px] top-[58px] m-0 text-center font-sc text-[13px] font-extrabold tracking-[0.1em]">
         ROUND {state.currentRound} OF {state.settings.totalRounds}
       </p>
@@ -178,7 +178,7 @@ function GameRunner({ settings }: { settings: GameSettings }) {
         </p>
       </div>
 
-      <LeaveGameDialog open={confirmLeave} onKeepPlaying={keepPlaying} onEndGame={endGame} />
+      <PauseDialog open={confirmLeave} onResume={keepPlaying} onEndGame={endGame} />
     </Stage>
   );
 }

@@ -5,44 +5,44 @@ import { useEffect, useRef } from "react";
 import { NotchButton } from "../frontier/NotchButton";
 import { InkStar, StarDivider } from "../frontier/Ink";
 
-interface LeaveGameDialogProps {
+interface PauseDialogProps {
   open: boolean;
-  onKeepPlaying: () => void;
+  onResume: () => void;
   onEndGame: () => void;
 }
 
-/** "End this game?" notice, pinned to the sheet while the clock is paused. */
-export function LeaveGameDialog({ open, onKeepPlaying, onEndGame }: LeaveGameDialogProps) {
+/** Pause notice, pinned to the sheet while the clock is stopped: resume, or end the game. */
+export function PauseDialog({ open, onResume, onEndGame }: PauseDialogProps) {
   const keepRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
     keepRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onKeepPlaying();
+      if (e.key === "Escape") onResume();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onKeepPlaying]);
+  }, [open, onResume]);
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          key="leave-game"
+          key="pause"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           className="absolute inset-0 z-50 flex items-center justify-center px-7"
           style={{ background: "rgba(26,15,8,.55)", backdropFilter: "blur(2px)" }}
-          onClick={onKeepPlaying}
+          onClick={onResume}
         >
           <motion.div
             role="alertdialog"
             aria-modal="true"
-            aria-labelledby="leave-title"
-            aria-describedby="leave-body"
+            aria-labelledby="pause-title"
+            aria-describedby="pause-body"
             initial={{ scale: 0.88, y: 24, rotate: -2 }}
             animate={{ scale: 1, y: 0, rotate: -0.6 }}
             exit={{ scale: 0.92, y: 16, opacity: 0 }}
@@ -68,22 +68,22 @@ export function LeaveGameDialog({ open, onKeepPlaying, onEndGame }: LeaveGameDia
             </svg>
 
             <div className="absolute -left-3 -top-5 rotate-[-12deg]">
-              <InkStar size={54} label="!" fontSize={20} />
+              <InkStar size={54} label="II" fontSize={16} />
             </div>
 
             <div className="relative px-8 pb-7 pt-8">
               <p className="inked m-0 font-sc text-[12px] font-extrabold tracking-[0.24em] text-outlaw">Hold your horses</p>
-              <h2 id="leave-title" className="inked m-0 mt-1 font-rye text-[34px] leading-[1.05]">
-                END THIS GAME?
+              <h2 id="pause-title" className="inked m-0 mt-1 font-rye text-[38px] leading-[1.05]">
+                PAUSED
               </h2>
               <StarDivider className="mt-2" />
-              <p id="leave-body" className="inked mx-auto mt-2 max-w-[250px] text-[17px] italic leading-snug">
-                The scoreboard will be wiped and you&apos;ll ride back to the main screen.
+              <p id="pause-body" className="inked mx-auto mt-2 max-w-[250px] text-[17px] italic leading-snug">
+                The clock is stopped. Ending the game wipes the scoreboard and rides back to the main screen.
               </p>
 
               <div className="mt-5 flex flex-col items-center gap-3">
-                <NotchButton ref={keepRef} width={250} height={56} onClick={onKeepPlaying}>
-                  <span className="text-[21px] tracking-[0.1em]">KEEP PLAYING</span>
+                <NotchButton ref={keepRef} width={250} height={56} onClick={onResume}>
+                  <span className="text-[22px] tracking-[0.1em]">RESUME</span>
                 </NotchButton>
                 <NotchButton width={200} height={46} variant="line" onClick={onEndGame}>
                   <span className="text-[17px] tracking-[0.12em] text-outlaw">END GAME</span>

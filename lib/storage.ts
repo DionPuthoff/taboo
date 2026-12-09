@@ -6,7 +6,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   team1Name: "Cowboys",
   team2Name: "Deputies",
   roundSeconds: 60,
-  totalRounds: 8,
+  totalRounds: 4,
   freeSkips: 1,
   tabooPenalty: -1,
   selectedDecks: ["g1a", "g1b", "g1c", "g1d"],
